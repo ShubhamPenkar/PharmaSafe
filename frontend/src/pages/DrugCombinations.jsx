@@ -1,0 +1,60 @@
+import React, { useState } from 'react';
+import { X } from 'lucide-react';
+import DrugSearch from '../components/DrugSearch';
+import { Card, Empty, LoadError, Loading, Notice, Page, StatusBadges } from '../components/ui';
+import { fetchCombinations } from '../api/client';
+import { expected, num, ratio, useAsync } from '../lib';
+
+export default function DrugCombinations() {
+  const [drug, setDrug] = useState(null);
+  const { data, loading, error, reload } = useAsync(() => fetchCombinations(drug, 'POTENTIAL_SIGNAL', 100), [drug]);
+  return (
+    <Page
+      title="Combinations" intro="Drugs reported in the same case, counting primary and secondary suspects."
+      actions={drug ? <button className="btn" onClick={() => setDrug(null)}>{drug} <X className="w-4 h-4" aria-label="Clear drug" /></button> : <DrugSearch onSelect={setDrug} placeholder="Filter reactions by drug" />}
+    >
+      <Notice kind="warn">Two drugs in one report does not mean they interact. Many pairs are standard treatment given together, or the same patient reported several times.</Notice>
+      {error ? <Card><LoadError error={error} onRetry={reload} /></Card> : !data ? <Card><Loading label="Loading combinations, this takes a few seconds" /></Card> : (
+        <div className={`space-y-6 ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
+          <Card title={drug ? `Reactions reported with ${drug} and another drug` : 'Reactions reported with a drug pair'} note="Top 100 flagged, ranked by the lower limit of the ROR." flush>
+            {!data.signals.length ? <Empty>No flagged reactions for this combination.</Empty> : (
+              <div className="overflow-auto max-h-[34rem]">
+                <table className="data-table">
+                  <thead><tr><th>Drug pair</th><th>Reaction</th><th className="num">Cases</th><th className="num">Expected</th><th className="num">ROR</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {data.signals.map((s) => (
+                      <tr key={`${s.drug_1}|${s.drug_2}|${s.reaction_term}`}>
+                        <td className="font-medium">{s.drug_1} + {s.drug_2}</td><td>{s.reaction_term}</td>
+                        <td className="num">{num(s.observed_cases)}</td><td className="num text-muted">{expected(s.expected_cases)}</td>
+                        <td className="num" title={num(s.ROR, 2)}>{ratio(s.ROR)}</td><td><StatusBadges signal={s} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+          {!drug && (
+            <Card title="Drugs most often reported together" note="Lift is how many times more often than chance." flush>
+              {!data.top_pairs.length ? <Empty>No combination data. Run the full pipeline to build it.</Empty> : (
+                <div className="overflow-x-auto">
+                  <table className="data-table">
+                    <thead><tr><th>First drug</th><th>Second drug</th><th className="num">Shared cases</th><th className="num">Expected</th><th className="num">Lift</th></tr></thead>
+                    <tbody>
+                      {data.top_pairs.map((p) => (
+                        <tr key={`${p.drug_1}|${p.drug_2}`}>
+                          <td className="font-medium">{p.drug_1}</td><td className="font-medium">{p.drug_2}</td><td className="num">{num(p.pair_cases)}</td>
+                          <td className="num text-muted">{expected(p.expected_pair_cases)}</td><td className="num">{ratio(p.lift)}×</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+          )}
+        </div>
+      )}
+    </Page>
+  );
+}

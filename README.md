@@ -88,8 +88,15 @@ python -m src.validation.performance_benchmark                             # Pan
 Individual stages: `scripts/run_bronze_pipeline.py`, `run_silver_pipeline.py`, `run_gold_pipeline.py`. Completed Bronze quarters are skipped unless `--force` is given.
 
 ```bash
-streamlit run dashboard/app.py                 # dashboard on :8501
+# Modern React Application (Recommended):
+powershell scripts/start_react_app.ps1          # Launches FastAPI on :8000 and React on :5173
+
+# Or start individual services:
 uvicorn api.main:app --reload                  # API on :8000, interactive docs at /docs
+cd frontend && npm run dev                     # React application on :5173
+
+# Legacy Streamlit Dashboard:
+streamlit run dashboard/app.py                 # dashboard on :8501
 ```
 
 Docker (`Dockerfile`, `docker-compose.yml`): `docker compose run --rm pipeline` then `docker compose up dashboard api`. The image mounts `./data` and `./reports`; it has not been build-tested in the environment this was developed in.

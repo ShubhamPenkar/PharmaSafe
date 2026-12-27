@@ -75,3 +75,17 @@ def test_api_degrades_without_gold(tmp_path, monkeypatch):
     c = TestClient(app)
     assert c.get("/health").json()["status"] == "degraded"
     assert c.get("/overview").status_code == 503
+
+
+def test_min_background_hides_unstable_ratios(store):
+    everything = store.signals(status=None, limit=1000)["items"]
+    floor = max(r["background_cases"] for r in everything)
+    kept = store.signals(status=None, limit=1000, min_background=floor)["items"]
+    assert kept and all(r["background_cases"] >= floor for r in kept)
+    assert len(kept) == sum(r["background_cases"] >= floor for r in everything)
+
+
+def test_only_the_local_app_may_call_the_api_from_a_browser(client):
+    allowed = client.get("/health", headers={"Origin": "http://127.0.0.1:5173"})
+    assert allowed.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
+    assert "access-control-allow-origin" not in client.get("/health", headers={"Origin": "https://example.com"}).headers
