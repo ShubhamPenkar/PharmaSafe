@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --page: 244 246 249; --surface: 255 255 255; --sunken: 238 241 246; --line: 218 223 232;
+    --ink: 20 27 40; --muted: 86 97 116;
+    --accent: 29 91 184; --accent-soft: 228 238 252; --on-accent: 255 255 255; --series: 37 125 224;
+    --flag: 176 42 48; --flag-soft: 253 235 235; --warn: 133 83 0; --warn-soft: 254 243 219;
+    --good: 0 108 40; --good-soft: 226 246 232;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --page: 13 16 22; --surface: 21 25 33; --sunken: 30 35 45; --line: 46 53 66;
+    --ink: 233 237 244; --muted: 155 166 184;
+    --accent: 122 178 250; --accent-soft: 27 46 74; --on-accent: 10 20 36; --series: 51 140 237;
+    --flag: 250 143 143; --flag-soft: 68 28 32; --warn: 245 196 100; --warn-soft: 60 45 16;
+    --good: 104 211 137; --good-soft: 19 55 33;
+  }
+  body { @apply bg-page text-ink font-sans antialiased; }
+  :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-page; }
+  ::selection { background: rgb(var(--accent) / 0.25); }
+}
+
+@layer components {
+  .card { @apply bg-surface border border-line rounded-lg; }
+  .field { @apply h-9 px-3 text-sm rounded-md border border-line bg-surface text-ink placeholder:text-muted; }
+  .btn { @apply inline-flex items-center justify-center gap-2 h-9 px-3 text-sm font-medium rounded-md border border-line bg-surface text-ink whitespace-nowrap hover:bg-sunken disabled:opacity-40 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-accent text-on-accent border-transparent hover:bg-accent hover:opacity-90; }
+  .data-table { @apply w-full text-sm text-left; }
+  .data-table th { @apply px-3 py-2.5 text-xs font-medium text-muted border-b border-line whitespace-nowrap; }
+  .data-table td { @apply px-3 py-2.5 border-b border-line align-top; }
+  .data-table :is(th, td):first-child { @apply pl-4; }
+  .data-table :is(th, td):last-child { @apply pr-4; }
+  .data-table tbody tr:last-child td { @apply border-b-0; }
+  .data-table .num { @apply text-right tabular-nums whitespace-nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

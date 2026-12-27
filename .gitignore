@@ -63,3 +63,5 @@ temp/
 !data/synthetic/manifest.json
 !data/synthetic/fixtures/
 !data/synthetic/fixtures/*.zip
+
+.hadoop/

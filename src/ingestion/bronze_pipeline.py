@@ -154,9 +154,20 @@ class BronzePipeline:
         # Arrow fallback: stream partitions through the driver one batch at a time (constant memory)
         out_dir.mkdir(parents=True, exist_ok=True)
         out_cols = list(df.columns)
+
+        def _to_pa_type(dt):
+            s = dt.simpleString().lower()
+            if s == "boolean":
+                return pa.bool_()
+            if any(k in s for k in ("int", "long", "short", "byte")):
+                return pa.int64()
+            if any(k in s for k in ("double", "float")):
+                return pa.float64()
+            return pa.string()
+
         pa_schema = pa.schema([
-            pa.field(c, pa.bool_()) if c == "_is_synthetic" else pa.field(c, pa.string())
-            for c in out_cols
+            pa.field(f.name, _to_pa_type(f.dataType))
+            for f in df.schema
         ])
 
         def make_arrow_batch(iterator):

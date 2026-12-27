@@ -6,6 +6,7 @@ Handles environment variables and JVM configurations on Windows.
 
 import os
 import sys
+from pathlib import Path
 from typing import Optional
 from pyspark.sql import SparkSession
 from src.utils.logger import get_logger
@@ -27,6 +28,15 @@ def get_spark_session(
     # Ensure worker processes invoke the active virtual environment Python
     os.environ["PYSPARK_PYTHON"] = sys.executable
     os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
+
+    # Ensure Windows has HADOOP_HOME and native binaries in PATH
+    if os.name == "nt":
+        hadoop_dir = Path(__file__).resolve().parent.parent.parent / ".hadoop"
+        if hadoop_dir.exists():
+            os.environ["HADOOP_HOME"] = str(hadoop_dir)
+            hadoop_bin = str(hadoop_dir / "bin")
+            if hadoop_bin not in os.environ.get("PATH", ""):
+                os.environ["PATH"] = hadoop_bin + os.pathsep + os.environ.get("PATH", "")
 
     builder = (
         SparkSession.builder

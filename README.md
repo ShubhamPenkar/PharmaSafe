@@ -63,6 +63,8 @@ python3.12 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scri
 pip install -r requirements.txt
 ```
 
+**Windows only:** Spark needs Hadoop's native binaries to write Parquet. Put `winutils.exe` and `hadoop.dll` (built for the Hadoop version bundled with PySpark, 3.5.x for `pyspark==4.2.0`) in `.hadoop\bin\` at the project root; `src/utils/spark_session.py` then sets `HADOOP_HOME` and `PATH` automatically. Without them, the Silver and Gold stages fail with `HADOOP_HOME and hadoop.home.dir are unset`. These binaries are not part of this repository or of PySpark, so get them from a source you trust and do not commit them.
+
 ## 4. Get the data
 
 Archives (~514 MB) are not stored in Git.
@@ -86,8 +88,15 @@ python -m src.validation.performance_benchmark                             # Pan
 Individual stages: `scripts/run_bronze_pipeline.py`, `run_silver_pipeline.py`, `run_gold_pipeline.py`. Completed Bronze quarters are skipped unless `--force` is given.
 
 ```bash
-streamlit run dashboard/app.py                 # dashboard on :8501
+# Modern React Application (Recommended):
+powershell scripts/start_react_app.ps1          # Launches FastAPI on :8000 and React on :5173
+
+# Or start individual services:
 uvicorn api.main:app --reload                  # API on :8000, interactive docs at /docs
+cd frontend && npm run dev                     # React application on :5173
+
+# Legacy Streamlit Dashboard:
+streamlit run dashboard/app.py                 # dashboard on :8501
 ```
 
 Docker (`Dockerfile`, `docker-compose.yml`): `docker compose run --rm pipeline` then `docker compose up dashboard api`. The image mounts `./data` and `./reports`; it has not been build-tested in the environment this was developed in.

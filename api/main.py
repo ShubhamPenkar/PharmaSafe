@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Annotated, Literal, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -27,6 +28,12 @@ app = FastAPI(
     version="1.0.0",
     description=("Disproportionality analysis of FDA FAERS/AEMS spontaneous reports. Results are potential safety signals "
                  "for further investigation, not evidence of causation and not patient risk estimates."),
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],   # the React app on this PC only
+    allow_methods=["GET"],
 )
 
 
@@ -93,11 +100,12 @@ def reactions(store: Store, q: Optional[str] = None, limit: Annotated[int, Query
 @app.get("/signals")
 def signals(store: Store, role_policy: RolePolicy = "primary", drug: Optional[str] = None, reaction: Optional[str] = None,
             status: Optional[Status] = "POTENTIAL_SIGNAL", min_cases: Annotated[int, Query(ge=0)] = 0,
+            min_background: Annotated[int, Query(ge=0, description="minimum cases of the reaction without the drug (cell c)")] = 0,
             sort_by: str = "ROR_CI_lower", descending: bool = True,
             limit: Annotated[int, Query(ge=1, le=1000)] = 100, offset: Annotated[int, Query(ge=0)] = 0):
     if sort_by not in SORTABLE:
         raise HTTPException(status_code=422, detail=f"sort_by must be one of {sorted(SORTABLE)}")
-    return store.signals(role_policy, drug, reaction, status, min_cases, sort_by, descending, limit, offset)
+    return store.signals(role_policy, drug, reaction, status, min_cases, sort_by, descending, limit, offset, min_background=min_background)
 
 
 @app.get("/signals/{drug_id}/{reaction_term}")

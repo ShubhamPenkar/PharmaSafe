@@ -151,10 +151,13 @@ class GoldStore:
 
     def signals(self, role_policy: str = "primary", drug: Optional[str] = None, reaction: Optional[str] = None,
                 status: Optional[str] = "POTENTIAL_SIGNAL", min_cases: int = 0, sort_by: str = "ROR_CI_lower",
-                descending: bool = True, limit: int = 100, offset: int = 0, exact: bool = False) -> Dict[str, Any]:
+                descending: bool = True, limit: int = 100, offset: int = 0, exact: bool = False,
+                min_background: int = 0) -> Dict[str, Any]:
         if sort_by not in SORTABLE:
             raise ValueError(f"sort_by must be one of {sorted(SORTABLE)}")
         expr = pc.field("observed_cases") >= min_cases
+        if min_background:   # pairs almost never reported without the drug give unstable, extreme ratios
+            expr &= pc.field("background_cases") >= min_background
         if status:
             expr &= pc.field("screening_status") == status
         for field, value in (("drug_name", drug), ("reaction_term", reaction)):
