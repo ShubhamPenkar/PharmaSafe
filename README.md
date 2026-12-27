@@ -63,6 +63,8 @@ python3.12 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scri
 pip install -r requirements.txt
 ```
 
+**Windows only:** Spark needs Hadoop's native binaries to write Parquet. Put `winutils.exe` and `hadoop.dll` (built for the Hadoop version bundled with PySpark, 3.5.x for `pyspark==4.2.0`) in `.hadoop\bin\` at the project root; `src/utils/spark_session.py` then sets `HADOOP_HOME` and `PATH` automatically. Without them, the Silver and Gold stages fail with `HADOOP_HOME and hadoop.home.dir are unset`. These binaries are not part of this repository or of PySpark, so get them from a source you trust and do not commit them.
+
 ## 4. Get the data
 
 Archives (~514 MB) are not stored in Git.
