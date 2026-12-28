@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import Chart, { axis, chartTheme, tooltip } from '../components/Chart';
 import DrugSearch from '../components/DrugSearch';
-import { Card, Empty, LoadError, Loading, Notice, Page, Stat, StatRow } from '../components/ui';
+import { Card, Empty, LoadError, Loading, Notice, Page, Stats } from '../components/ui';
 import { fetchDrugDetail, fetchTrends } from '../api/client';
-import { num, useAsync } from '../lib';
+import { num, quarterName, term, useAsync } from '../lib';
 
 function QuarterChart({ quarters, series, darkMode, label }) {
   const option = useMemo(() => {
@@ -21,56 +21,64 @@ function QuarterChart({ quarters, series, darkMode, label }) {
   return <Chart option={option} height={300} label={label} />;
 }
 
-export default function TemporalAnalytics({ rolePolicy, darkMode, onOpenSignal }) {
+/** One square per quarter, filled where the pair was a signal. */
+const Quarters = ({ quarters, flagged }) => (
+  <span className="inline-flex gap-1" role="img" aria-label={`A signal in ${flagged.length} of ${quarters.length} quarters`}>
+    {quarters.map((q) => <span key={q} title={`${quarterName(q)}: ${flagged.includes(q) ? 'signal' : 'no signal'}`} className={`w-4 h-4 rounded ${flagged.includes(q) ? 'bg-series' : 'bg-line'}`} />)}
+  </span>
+);
+
+export default function TemporalAnalytics({ darkMode, onOpenSignal, expert }) {
   const [drug, setDrug] = useState(null);
   const { data, error, reload } = useAsync(() => fetchTrends(), []);
-  const detail = useAsync(() => (drug ? fetchDrugDetail(drug, rolePolicy, 1) : null), [drug, rolePolicy]);
+  const detail = useAsync(() => (drug ? fetchDrugDetail(drug, 'primary', 1) : null), [drug]);
   if (error) return <LoadError error={error} onRetry={reload} />;
   if (!data) return <Loading />;
 
   const trend = data.quarterly_trends;
   const single = trend.length < 2;
   const latest = trend[trend.length - 1];
-  const share = (n) => (latest?.cases && n != null ? `${num((100 * n) / latest.cases, 1)}% of cases` : null);
+  const share = (n) => (latest?.cases && n != null ? `${num((100 * n) / latest.cases, 1)}% of reports` : null);
   const drugRows = detail.data?.quarterly_cases || [];
   return (
-    <Page title="Trends" intro="How reporting changes from quarter to quarter. This shows how much was reported, not how often reactions occur.">
-      {single && <Notice>Only {latest?.report_quarter || 'one quarter'} is loaded, so there is no trend to show yet. Load more quarters with the pipeline to fill in this page.</Notice>}
+    <Page title="Reports over time" intro="How many reports reach the FDA every three months. More reports does not mean more people were harmed.">
+      {single && <Notice>Only {latest ? quarterName(latest.report_quarter) : 'one quarter'} is loaded, so there is no trend to show yet. Load more quarters with the pipeline to fill in this page.</Notice>}
       {latest && (
-        <StatRow>
-          <Stat label="Latest quarter" value={latest.report_quarter} />
-          <Stat label="Cases" value={latest.cases} />
-          <Stat label="Serious cases" value={latest.serious_cases} note={share(latest.serious_cases)} />
-          <Stat label="Cases with a death" value={latest.death_cases} note={share(latest.death_cases)} />
-        </StatRow>
+        <Stats items={[
+          { label: 'Latest three months', value: latest.cases, note: `reports in ${quarterName(latest.report_quarter)}` },
+          { label: 'Serious reports', value: latest.serious_cases, note: share(latest.serious_cases) },
+          { label: 'Mention a death', value: latest.death_cases, note: share(latest.death_cases) },
+        ]} />
       )}
       {!single && (
         <>
-          <Card title="Cases per quarter">
-            <QuarterChart darkMode={darkMode} label="Cases and serious cases per quarter" quarters={trend.map((q) => q.report_quarter)}
-              series={[{ name: 'All cases', data: trend.map((q) => q.cases) }, { name: 'Serious cases', data: trend.map((q) => q.serious_cases) }]} />
+          <Card title="All reports" note="Serious means death, a hospital stay, disability or another major harm. Q1 is January to March.">
+            <QuarterChart darkMode={darkMode} label="Cases and serious cases per quarter" quarters={trend.map((q) => quarterName(q.report_quarter))}
+              series={[{ name: 'All reports', data: trend.map((q) => q.cases) }, { name: 'Serious reports', data: trend.map((q) => q.serious_cases) }]} />
           </Card>
-          <Card title={drug ? `${drug} per quarter` : 'One drug over time'} actions={<DrugSearch onSelect={setDrug} />}>
-            {!drug ? <Empty>Search for a drug to see its cases per quarter.</Empty>
+          <Card title={drug ? `${term(drug)} over time` : 'Follow one drug'} actions={<DrugSearch onSelect={setDrug} placeholder="Look up a drug" />}>
+            {!drug ? <p className="text-sm text-muted">Pick a drug to see how its reports change.</p>
               : detail.loading ? <Loading /> : detail.error ? <LoadError error={detail.error} onRetry={detail.reload} />
-              : <QuarterChart darkMode={darkMode} label={`${drug} cases per quarter`} quarters={drugRows.map((q) => q.report_quarter)} series={[{ name: 'Cases', data: drugRows.map((q) => q.cases) }]} />}
+              : <QuarterChart darkMode={darkMode} label={`${drug} cases per quarter`} quarters={drugRows.map((q) => quarterName(q.report_quarter))} series={[{ name: 'Reports', data: drugRows.map((q) => q.cases) }]} />}
           </Card>
-          <Card title="Most persistent signals" note="Pairs flagged in the most quarters." flush>
-            {!data.signal_persistence.length ? <Empty>No quarter-by-quarter signals. Run the pipeline's temporal step to build them.</Empty> : <div className="overflow-x-auto">
-              <table className="data-table">
-                <thead><tr><th>Drug</th><th>Reaction</th><th className="num">Quarters flagged</th><th className="num">Quarters observed</th><th className="num">Cases</th></tr></thead>
-                <tbody>
-                  {data.signal_persistence.slice(0, 25).map((p) => (
-                    <tr key={`${p.drug_name}|${p.reaction_term}`}>
-                      <td className="font-medium">{p.drug_name}</td>
-                      <td><button className="text-left text-accent hover:underline" onClick={() => onOpenSignal(p)}>{p.reaction_term}</button></td>
-                      <td className="num">{p.quarters_flagged}</td><td className="num">{p.quarters_observed}</td><td className="num">{num(p.total_observed_cases)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>}
-          </Card>
+          {expert && <Card title="Signals that keep coming back" note="The most reported pairs among those that stood out in the most quarters" flush>
+            {!data.signal_persistence.length ? <Empty>No quarter-by-quarter signals. Run the pipeline's temporal step to build them.</Empty> : (
+              <div className="overflow-x-auto">
+                <table className="data-table">
+                  <thead><tr><th>Reaction and drug</th><th>Quarters as a signal</th><th className="num">Cases</th></tr></thead>
+                  <tbody>
+                    {data.signal_persistence.slice(0, 12).map((p) => (
+                      <tr key={`${p.drug_name}|${p.reaction_term}`} onClick={() => onOpenSignal(p)} className="group cursor-pointer transition-colors hover:bg-sunken/60">
+                        <td><button className="text-left font-semibold rounded group-hover:text-accent" onClick={(e) => { e.stopPropagation(); onOpenSignal(p); }}>{term(p.reaction_term)}</button><span className="block text-muted mt-0.5">{term(p.drug_name)}</span></td>
+                        <td><Quarters quarters={trend.map((q) => q.report_quarter)} flagged={(p.flagged_quarters || '').split(',').filter(Boolean)} /></td>
+                        <td className="num">{num(p.total_observed_cases)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>}
         </>
       )}
     </Page>

@@ -7,8 +7,8 @@ import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([LineChart, ScatterChart, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent, CanvasRenderer]);
 
 export const chartTheme = (dark) => dark
-  ? { series: '#338ced', series2: '#e76624', ink: '#e9edf4', muted: '#9ba6b8', line: '#2e3542', surface: '#151921' }
-  : { series: '#257de0', series2: '#f47230', ink: '#141b28', muted: '#566174', line: '#dadfe8', surface: '#ffffff' };
+  ? { series: '#1fa397', series2: '#dd6f38', ink: '#e8f0ee', muted: '#9bb0ac', line: '#2b3b39', surface: '#14201f' }
+  : { series: '#00897b', series2: '#cf5a26', ink: '#12211f', muted: '#52655f', line: '#d9e2df', surface: '#ffffff' };
 
 export const axis = (t, extra = {}) => ({
   nameLocation: 'middle', nameTextStyle: { color: t.muted, fontSize: 12 },
@@ -32,6 +32,6 @@ export default function Chart({ option, height = 300, onClick, label }) {
     observer.observe(box.current);
     return () => { observer.disconnect(); chart.current.dispose(); };
   }, []);
-  useEffect(() => { chart.current.setOption({ backgroundColor: 'transparent', animation: false, ...option }, true); }, [option]);
+  useEffect(() => { chart.current.setOption({ backgroundColor: 'transparent', animation: false, textStyle: { fontFamily: "'Public Sans', system-ui, sans-serif" }, ...option }, true); }, [option]);
   return <div ref={box} role="img" aria-label={label} style={{ height }} className="w-full" />;
 }

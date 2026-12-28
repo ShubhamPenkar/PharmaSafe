@@ -1,17 +1,18 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Activity, ClipboardCheck, LayoutDashboard, Moon, Pill, Sun, TrendingUp, Layers } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
+import DrugSearch from './components/DrugSearch';
 import SignalDrawer from './components/SignalDrawer';
 import { Loading } from './components/ui';
 import { fetchHealth } from './api/client';
-import { POLICIES } from './lib';
 
 const PAGES = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard, view: lazy(() => import('./pages/Overview')) },
-  { id: 'signals', label: 'Signals', icon: Activity, view: lazy(() => import('./pages/SignalExplorer')) },
-  { id: 'drugs', label: 'Drugs', icon: Pill, view: lazy(() => import('./pages/DrugExplorer')) },
-  { id: 'trends', label: 'Trends', icon: TrendingUp, view: lazy(() => import('./pages/TemporalAnalytics')) },
-  { id: 'combinations', label: 'Combinations', icon: Layers, view: lazy(() => import('./pages/DrugCombinations')) },
-  { id: 'quality', label: 'Data quality', icon: ClipboardCheck, view: lazy(() => import('./pages/DataQuality')) },
+  { id: 'overview', label: 'Home', view: lazy(() => import('./pages/Overview')) },
+  { id: 'conditions', label: 'Diseases', view: lazy(() => import('./pages/Conditions')) },
+  { id: 'drugs', label: 'Drugs', view: lazy(() => import('./pages/DrugExplorer')) },
+  { id: 'signals', label: 'Side effects', view: lazy(() => import('./pages/SignalExplorer')) },
+  { id: 'combinations', label: 'Drug pairs', view: lazy(() => import('./pages/DrugCombinations')) },
+  { id: 'trends', label: 'Over time', view: lazy(() => import('./pages/TemporalAnalytics')) },
+  { id: 'quality', label: 'How it works', view: lazy(() => import('./pages/DataQuality')) },
 ];
 
 // "#/drugs/ATORVASTATIN" -> page and drug, so views can be bookmarked and the Back button works
@@ -33,6 +34,7 @@ function initialTheme() {
 export default function App() {
   const [route, setRoute] = useState(readHash);
   const [rolePolicy, setRolePolicy] = useState('primary');
+  const [expert, setExpertMode] = useState(() => { try { return localStorage.getItem('pharmasafe-expert') === '1'; } catch { return false; } });
   const [darkMode, setDarkMode] = useState(initialTheme);
   const [online, setOnline] = useState(null);
   const [pair, setPair] = useState(null);
@@ -58,51 +60,60 @@ export default function App() {
   const navigate = useCallback((page, param) => {
     window.location.hash = `/${page}${param ? `/${encodeURIComponent(param)}` : ''}`;
   }, []);
+  // Counting rules can only be changed with expert details on, so turning them off restores the default
+  const setExpert = useCallback((on) => {
+    setExpertMode(on);
+    if (!on) setRolePolicy('primary');
+    try { localStorage.setItem('pharmasafe-expert', on ? '1' : '0'); } catch { /* not remembered */ }
+  }, []);
+  const openEffect = useCallback((name) => navigate('signals', name), [navigate]);
+  const openCondition = useCallback((id) => navigate('conditions', id), [navigate]);
   const openDrug = useCallback((drug) => { setPair(null); navigate('drugs', drug); }, [navigate]);
+
+  // The evidence must use the same counting rule as the list it was opened from
+  const openSignal = useCallback((signal, policy = 'primary') => setPair({ ...signal, policy }), []);
 
   const View = PAGES.find((p) => p.id === route.page).view;
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 z-40 bg-surface border-b lg:border-b-0 lg:border-r border-line lg:h-screen flex flex-col">
-        <div className="flex items-center justify-between px-4 pt-3 lg:pt-5 lg:pb-4">
-          <a href="#/overview" className="text-lg font-semibold tracking-tight rounded">PharmaSafe</a>
-          <button className="btn px-2 border-transparent" onClick={() => setDarkMode((d) => !d)} aria-label={darkMode ? 'Use light theme' : 'Use dark theme'}>
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-        </div>
-        <nav aria-label="Main" className="flex lg:flex-col gap-1 px-3 py-2 overflow-x-auto [scrollbar-width:none] lg:flex-1">
-          {PAGES.map(({ id, label, icon: Icon }) => (
-            <a key={id} href={`#/${id}`} aria-current={route.page === id ? 'page' : undefined}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${route.page === id ? 'bg-accent-soft text-accent' : 'text-muted hover:text-ink hover:bg-sunken'}`}>
-              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" /> {label}
-            </a>
-          ))}
-        </nav>
-        <div className="px-4 pb-3 lg:pb-5 flex lg:block items-center justify-between gap-4">
-          <label className="block text-xs text-muted">
-            <span className="hidden lg:block mb-1">Count a drug when it is</span>
-            <select value={rolePolicy} onChange={(e) => setRolePolicy(e.target.value)} className="field px-2 w-full" aria-label="Which drug roles to count">
-              {Object.entries(POLICIES).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-            </select>
-          </label>
-          <div role="status" className="lg:mt-4 flex items-center gap-2 text-xs text-muted whitespace-nowrap">
-            <span className={`w-2 h-2 rounded-full ${online ? 'bg-good' : online === null ? 'bg-muted' : 'bg-flag'}`} />
-            {online ? 'API connected' : online === null ? 'Connecting' : 'API unavailable'}
+    <div className="min-h-screen flex flex-col">
+      <header className="sticky top-0 z-40 bg-surface border-b border-line">
+        <div className="wrap flex flex-wrap items-center gap-x-6 lg:h-16">
+          <a href="#/overview" className="flex items-center gap-2.5 h-14 lg:h-auto text-lg font-bold tracking-tight rounded">
+            <svg viewBox="0 0 28 28" className="w-7 h-7" aria-hidden="true">
+              <rect width="28" height="28" rx="8" className="fill-series" />
+              <path d="M9 14h10" className="stroke-white" strokeWidth="2.5" /><circle cx="8.5" cy="14" r="3" className="fill-series stroke-white" strokeWidth="2" /><circle cx="19.5" cy="14" r="4" className="fill-white" />
+            </svg>
+            PharmaSafe
+          </a>
+          <nav aria-label="Main" className="order-last lg:order-none w-full lg:w-auto lg:flex-1 flex gap-5 lg:gap-6 overflow-x-auto [scrollbar-width:none] lg:self-stretch">
+            {PAGES.map(({ id, label }) => (
+              <a key={id} href={`#/${id}`} aria-current={route.page === id ? 'page' : undefined}
+                className={`flex items-center h-11 lg:h-full border-b-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-inset ${route.page === id ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            {route.page !== 'overview' && <DrugSearch className="hidden md:block w-64 xl:w-72" onSelect={openDrug} onEffect={openEffect} onCondition={openCondition} />}
+            <button className="btn px-2.5 border-transparent" onClick={() => setDarkMode((d) => !d)} aria-label={darkMode ? 'Use light theme' : 'Use dark theme'}>
+              {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
           </div>
         </div>
-      </aside>
+      </header>
+      {online === false && <p role="status" className="bg-flag-soft text-flag text-sm text-center px-4 py-2">Not connected to the PharmaSafe API. Pages may not load until it is running.</p>}
 
-      <main className="min-w-0">
+      <main className="flex-1 min-w-0">
         <Suspense fallback={<Loading />}>
-          <View rolePolicy={rolePolicy} darkMode={darkMode} param={route.param} navigate={navigate} onOpenSignal={setPair} />
+          <View rolePolicy={rolePolicy} onRolePolicy={setRolePolicy} expert={expert} onExpert={setExpert} darkMode={darkMode} param={route.param} navigate={navigate} onOpenSignal={openSignal} />
         </Suspense>
-        <footer className="px-4 sm:px-6 lg:px-8 pb-8 max-w-[1400px] mx-auto text-xs text-muted">
-          Based on voluntary FDA adverse event reports. A flag is a prompt to investigate, not evidence that a drug caused a reaction. Not medical advice.
-        </footer>
       </main>
+      <footer className="border-t border-line">
+        <p className="wrap py-6 text-sm text-muted">These are reports people chose to send to the FDA. They do not prove a drug caused a problem. This is not medical advice: ask a doctor or pharmacist before changing any medicine.</p>
+      </footer>
 
-      {pair && <SignalDrawer pair={pair} rolePolicy={rolePolicy} onClose={() => setPair(null)} onOpenDrug={openDrug} />}
+      {pair && <SignalDrawer pair={pair} rolePolicy={pair.policy} onClose={() => setPair(null)} onOpenDrug={openDrug} />}
     </div>
   );
 }

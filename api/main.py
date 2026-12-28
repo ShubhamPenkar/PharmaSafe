@@ -80,6 +80,11 @@ def search_drugs(store: Store, q: Annotated[str, Query(min_length=2, description
     return {"query": q, "items": store.search_drugs(q, limit)}
 
 
+@app.get("/brands")
+def search_brands(store: Store, q: Annotated[str, Query(min_length=2, description="brand name on an Indian pack")], limit: Annotated[int, Query(ge=1, le=20)] = 4):
+    return {"query": q, "items": store.search_brands(q, limit)}
+
+
 @app.get("/drugs/{drug_id}")
 def drug(store: Store, drug_id: str, role_policy: RolePolicy = "primary", top_reactions: Annotated[int, Query(ge=1, le=200)] = 25):
     detail = store.drug_detail(drug_id, role_policy)
@@ -87,6 +92,19 @@ def drug(store: Store, drug_id: str, role_policy: RolePolicy = "primary", top_re
         raise HTTPException(status_code=404, detail=f"Drug '{drug_id}' not found; use /drugs?q= to search")
     detail["reactions"] = store.signals(role_policy, drug=drug_id, status=None, exact=True, sort_by="observed_cases", limit=top_reactions)["items"]
     return detail
+
+
+@app.get("/conditions")
+def conditions(store: Store):
+    return {"items": store.conditions()}
+
+
+@app.get("/conditions/{condition_id}")
+def condition(store: Store, condition_id: str):
+    found = store.condition(condition_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail=f"Condition '{condition_id}' not found; see /conditions")
+    return found
 
 
 @app.get("/reactions")
@@ -102,10 +120,15 @@ def signals(store: Store, role_policy: RolePolicy = "primary", drug: Optional[st
             status: Optional[Status] = "POTENTIAL_SIGNAL", min_cases: Annotated[int, Query(ge=0)] = 0,
             min_background: Annotated[int, Query(ge=0, description="minimum cases of the reaction without the drug (cell c)")] = 0,
             sort_by: str = "ROR_CI_lower", descending: bool = True,
-            limit: Annotated[int, Query(ge=1, le=1000)] = 100, offset: Annotated[int, Query(ge=0)] = 0):
+            limit: Annotated[int, Query(ge=1, le=1000)] = 100, offset: Annotated[int, Query(ge=0)] = 0,
+            exact_reaction: Annotated[bool, Query(description="match the whole reaction name instead of part of it")] = False,
+            exclude_product_issues: Annotated[bool, Query(description="leave out terms about using, making or supplying the product")] = False,
+            stands_out: Annotated[bool, Query(description="only pairs that pass the stricter bar in /overview stands_out_criteria")] = False):
     if sort_by not in SORTABLE:
         raise HTTPException(status_code=422, detail=f"sort_by must be one of {sorted(SORTABLE)}")
-    return store.signals(role_policy, drug, reaction, status, min_cases, sort_by, descending, limit, offset, min_background=min_background)
+    return store.signals(role_policy, drug, reaction, status, min_cases, sort_by, descending, limit, offset,
+                         min_background=min_background, exact_reaction=exact_reaction, exclude_product_issues=exclude_product_issues,
+                         stands_out=stands_out)
 
 
 @app.get("/signals/{drug_id}/{reaction_term}")
@@ -130,10 +153,11 @@ def trends(store: Store, drug: Optional[str] = None, reaction: Optional[str] = N
 
 
 @app.get("/combinations")
-def combinations(store: Store, drug: Optional[str] = None, status: Optional[Status] = None, limit: Annotated[int, Query(ge=1, le=1000)] = 100):
+def combinations(store: Store, drug: Optional[str] = None, status: Optional[Status] = None, limit: Annotated[int, Query(ge=1, le=1000)] = 100,
+                 include_unreliable: Annotated[bool, Query(description="also rank pairs with few background cases or seen mostly in reports listing many drugs")] = False):
     return {
         "note": "Co-reporting of drugs in a case is not evidence of a pharmacological interaction.",
-        "top_pairs": store.top_combinations(25), "signals": store.combinations(drug, status, limit),
+        "top_pairs": store.top_combinations(25), "signals": store.combinations(drug, status, limit, include_unreliable),
     }
 
 

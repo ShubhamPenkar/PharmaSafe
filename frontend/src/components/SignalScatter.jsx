@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import Chart, { axis, chartTheme, tooltip } from './Chart';
-import { num, ratio } from '../lib';
+import { num, ratio, term } from '../lib';
 
 const compact = (v) => (v >= 1e6 ? `${num(v / 1e6)}M` : v >= 1000 ? `${num(v / 1000)}k` : `${v}`);
 
@@ -12,7 +12,7 @@ export default function SignalScatter({ items, onSelect, darkMode }) {
       tooltip: tooltip(t, {
         formatter: ({ data }) => {
           const s = data.signal;
-          return `<b>${echartsSafe(s.drug_name)}</b><br/>${echartsSafe(s.reaction_term)}<br/>${num(s.observed_cases)} cases, ROR ${ratio(s.ROR)}`;
+          return `<b>${echartsSafe(term(s.drug_name))}</b><br/>${echartsSafe(term(s.reaction_term))}<br/>${num(s.observed_cases)} cases, ROR ${ratio(s.ROR)}`;
         },
       }),
       xAxis: axis(t, { type: 'log', name: 'Observed cases', nameGap: 32, axisLabel: { color: t.muted, formatter: compact } }),

@@ -65,3 +65,6 @@ temp/
 !data/synthetic/fixtures/*.zip
 
 .hadoop/
+
+# Downloads used by scripts/build_reference_data.py
+data/reference_raw/
