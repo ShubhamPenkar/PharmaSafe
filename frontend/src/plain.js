@@ -73,59 +73,57 @@ export function matchEffects(query, limit = 4) {
     .sort((a, b) => a[1].toLowerCase().indexOf(q) - b[1].toLowerCase().indexOf(q) || a[1].length - b[1].length).slice(0, limit).map(([name]) => name);
 }
 
-// Drug: common US brand names, what it is mainly used for, and words that mark that illness in the reports
+// Drug: common US brand names and what it is mainly used for
 const DRUGS = `
-DUPILUMAB=Dupixent=eczema and asthma=DERMATITIS|ECZEMA|ASTHMA|NASAL POLYP|EOSINOPHILIC OESO
-TIRZEPATIDE=Mounjaro, Zepbound=type 2 diabetes and weight loss=DIABETES|BLOOD GLUCOSE INC|OBESITY
-SEMAGLUTIDE=Ozempic, Wegovy=type 2 diabetes and weight loss=DIABETES|BLOOD GLUCOSE INC|OBESITY
-DULAGLUTIDE=Trulicity=type 2 diabetes=DIABETES|BLOOD GLUCOSE INC
-LENALIDOMIDE=Revlimid=multiple myeloma, a blood cancer=MYELOMA
-POMALIDOMIDE=Pomalyst=multiple myeloma, a blood cancer=MYELOMA
-RISANKIZUMAB-RZAA=Skyrizi=psoriasis and Crohn's disease=PSORIA|CROHN|COLITIS ULC
-ADALIMUMAB=Humira=arthritis, psoriasis and Crohn's disease=ARTHRITIS|PSORIA|CROHN|COLITIS ULC|SPONDYL|HIDRADEN
-UPADACITINIB=Rinvoq=arthritis, eczema and bowel disease=ARTHRITIS|PSORIA|CROHN|COLITIS ULC|DERMATITIS ATOPIC|SPONDYL
-TOFACITINIB=Xeljanz=rheumatoid arthritis and ulcerative colitis=ARTHRITIS|COLITIS ULC|PSORIA|RHEUMATOID
-ACETAMINOPHEN=Tylenol=pain and fever=PYREXIA
-IBUPROFEN=Advil, Motrin=pain and fever=PYREXIA
-VEDOLIZUMAB=Entyvio=Crohn's disease and ulcerative colitis=CROHN|COLITIS
-INFLIXIMAB=Remicade=Crohn's disease and arthritis=CROHN|COLITIS|ARTHRITIS|PSORIA|SPONDYL
-SECUKINUMAB=Cosentyx=psoriasis and arthritis=PSORIA|SPONDYL|HIDRADEN|ARTHRITIS
-ETANERCEPT=Enbrel=arthritis and psoriasis=ARTHRITIS|PSORIA|SPONDYL|RHEUMATOID
-ABATACEPT=Orencia=rheumatoid arthritis=ARTHRITIS|RHEUMATOID
-USTEKINUMAB=Stelara=psoriasis and Crohn's disease=PSORIA|CROHN|COLITIS
-GUSELKUMAB=Tremfya=psoriasis=PSORIA|CROHN|COLITIS
-METHOTREXATE=Trexall=arthritis, psoriasis and some cancers=ARTHRITIS|PSORIA|RHEUMATOID|LEUKAEMIA|LYMPHOMA
-ABALOPARATIDE=Tymlos=osteoporosis (weak bones)=OSTEOPORO|FRACTURE|BONE DENSITY
-DENOSUMAB=Prolia, Xgeva=osteoporosis and bone problems from cancer=OSTEOPORO|BONE DENSITY
-SOMATROPIN=Norditropin, Genotropin=growth hormone deficiency=GROWTH RET|INSULIN-LIKE GROWTH
-RITUXIMAB=Rituxan=lymphoma and rheumatoid arthritis=LYMPHOMA|ARTHRITIS|RHEUMATOID
-INSULIN GLARGINE=Lantus, Basaglar=diabetes=DIABETES|BLOOD GLUCOSE INC|HYPERGLYC
-INSULIN LISPRO=Humalog=diabetes=DIABETES|BLOOD GLUCOSE INC|HYPERGLYC
-METFORMIN=Glucophage=type 2 diabetes=DIABETES|BLOOD GLUCOSE INC|HYPERGLYC
-DAPAGLIFLOZIN=Farxiga=diabetes, heart failure and kidney disease=TYPE 2 DIAB|DIABETES MELL|BLOOD GLUCOSE INC|CARDIAC FAIL
-EVOLOCUMAB=Repatha=high cholesterol=CHOLESTEROL|LIPOPROTEIN
-ATORVASTATIN=Lipitor=high cholesterol=CHOLESTEROL|LIPOPROTEIN
-PIMAVANSERIN=Nuplazid=hallucinations in Parkinson's disease=HALLUCINATION|PARKINSON|DELUSION
-OMALIZUMAB=Xolair=asthma and long-lasting hives=ASTHMA|URTICARIA|NASAL POLYP
-PEMBROLIZUMAB=Keytruda=several cancers=NEOPLASM|CANCER|METASTA|TUMOUR
-APIXABAN=Eliquis=preventing blood clots and stroke=ATRIAL FIB|THROMBOSIS|EMBOLISM
-ALBUTEROL=Ventolin, ProAir=asthma and breathing problems=ASTHMA|DYSPNOEA|WHEEZ|OBSTRUCTIVE
-CLOZAPINE=Clozaril=schizophrenia=SCHIZO|PSYCHO|HALLUCINATION|DELUSION
-SERTRALINE=Zoloft=depression and anxiety=DEPRESS|ANXIETY
-BUPROPION=Wellbutrin=depression and quitting smoking=DEPRESS
-LEVETIRACETAM=Keppra=epilepsy=SEIZURE|EPILEP
-LEVOTHYROXINE=Synthroid=underactive thyroid=HYPOTHYROID|THYROID
-AMLODIPINE=Norvasc=high blood pressure=HYPERTENSION|BLOOD PRESSURE INC
-VALSARTAN=Diovan=high blood pressure and heart failure=HYPERTENSION|BLOOD PRESSURE INC|CARDIAC FAIL
-OXYCODONE=OxyContin=severe pain=^PAIN
-ISOTRETINOIN=Accutane=severe acne=^ACNE
-MEDROXYPROGESTERONE=Depo-Provera=birth control=$^
-LEVONORGESTREL=Mirena, Plan B=birth control=$^`;
+DUPILUMAB=Dupixent=eczema and asthma
+TIRZEPATIDE=Mounjaro, Zepbound=type 2 diabetes and weight loss
+SEMAGLUTIDE=Ozempic, Wegovy=type 2 diabetes and weight loss
+DULAGLUTIDE=Trulicity=type 2 diabetes
+LENALIDOMIDE=Revlimid=multiple myeloma, a blood cancer
+POMALIDOMIDE=Pomalyst=multiple myeloma, a blood cancer
+RISANKIZUMAB-RZAA=Skyrizi=psoriasis and Crohn's disease
+ADALIMUMAB=Humira=arthritis, psoriasis and Crohn's disease
+UPADACITINIB=Rinvoq=arthritis, eczema and bowel disease
+TOFACITINIB=Xeljanz=rheumatoid arthritis and ulcerative colitis
+ACETAMINOPHEN=Tylenol=pain and fever
+IBUPROFEN=Advil, Motrin=pain and fever
+VEDOLIZUMAB=Entyvio=Crohn's disease and ulcerative colitis
+INFLIXIMAB=Remicade=Crohn's disease and arthritis
+SECUKINUMAB=Cosentyx=psoriasis and arthritis
+ETANERCEPT=Enbrel=arthritis and psoriasis
+ABATACEPT=Orencia=rheumatoid arthritis
+USTEKINUMAB=Stelara=psoriasis and Crohn's disease
+GUSELKUMAB=Tremfya=psoriasis
+METHOTREXATE=Trexall=arthritis, psoriasis and some cancers
+ABALOPARATIDE=Tymlos=osteoporosis (weak bones)
+DENOSUMAB=Prolia, Xgeva=osteoporosis and bone problems from cancer
+SOMATROPIN=Norditropin, Genotropin=growth hormone deficiency
+RITUXIMAB=Rituxan=lymphoma and rheumatoid arthritis
+INSULIN GLARGINE=Lantus, Basaglar=diabetes
+INSULIN LISPRO=Humalog=diabetes
+METFORMIN=Glucophage=type 2 diabetes
+DAPAGLIFLOZIN=Farxiga=diabetes, heart failure and kidney disease
+EVOLOCUMAB=Repatha=high cholesterol
+ATORVASTATIN=Lipitor=high cholesterol
+PIMAVANSERIN=Nuplazid=hallucinations in Parkinson's disease
+OMALIZUMAB=Xolair=asthma and long-lasting hives
+PEMBROLIZUMAB=Keytruda=several cancers
+APIXABAN=Eliquis=preventing blood clots and stroke
+ALBUTEROL=Ventolin, ProAir=asthma and breathing problems
+CLOZAPINE=Clozaril=schizophrenia
+SERTRALINE=Zoloft=depression and anxiety
+BUPROPION=Wellbutrin=depression and quitting smoking
+LEVETIRACETAM=Keppra=epilepsy
+LEVOTHYROXINE=Synthroid=underactive thyroid
+AMLODIPINE=Norvasc=high blood pressure
+VALSARTAN=Diovan=high blood pressure and heart failure
+OXYCODONE=OxyContin=severe pain
+ISOTRETINOIN=Accutane=severe acne
+MEDROXYPROGESTERONE=Depo-Provera=birth control
+LEVONORGESTREL=Mirena, Plan B=birth control`;
 const INFO = Object.fromEntries(DRUGS.trim().split('\n').map((line) => {
-  const [name, brands, use, ...illness] = line.split('=');
-  return [name, { brands, use, illness: new RegExp(illness.join('=')) }];
+  const [name, brands, use] = line.split('=');
+  return [name, { brands, use }];
 }));
 
 export const drugInfo = (name) => INFO[name] || null;
-/** True when the reaction looks like the illness the drug is taken for, which people often report too. */
-export const maybeIllness = (drug, reaction) => Boolean(INFO[drug]?.illness.test(reaction));

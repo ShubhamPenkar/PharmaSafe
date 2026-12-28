@@ -130,9 +130,53 @@ def test_combinations_rank_reliable_pairs_only_by_default(tmp_path):
     (tmp_path / "latest/gold_metrics.json").write_text("{}")
     pq.write_table(pa.Table.from_pylist([
         row("LONG_LISTS", 900.0, 50, 4), row("NO_BACKGROUND", 800.0, 9, 10), row("FEW_SHORT", 700.0, 50, 2, observed=3),
-        row("TIE_B", 5.0, 50, 5), row("TIE_A", 5.0, 50, 5), row("BEST", 6.0, 10, 10)]), out / "part-0.parquet")
+        row("TIE_B", 5.0, 50, 5), row("TIE_A", 5.0, 50, 5), row("BEST", 6.0, 10, 10), row("WEAK", 2.9, 50, 10)]), out / "part-0.parquet")
     s = GoldStore(tmp_path)
     assert [r["drug_1"] for r in s.combinations(limit=2)] == ["BEST", "TIE_A"]
     assert [r["drug_1"] for r in s.combinations()] == ["BEST", "TIE_A", "TIE_B"]
     assert [r["drug_1"] for r in s.combinations(limit=2, include_unreliable=True)] == ["LONG_LISTS", "NO_BACKGROUND"]
     assert [r["drug_1"] for r in s.combinations(drug="tie_b")] == ["TIE_B"] and s.combinations(drug="NOPE") == []
+
+
+def test_reasons_for_use_are_built_by_the_pipeline(store, synthetic_gold):
+    rows = store.table("drug_indications").to_pylist()
+    assert set(store.table("drug_indications").schema.names) == {"drug_key", "indication", "cases", "cases_with_reason"}
+    assert all(5 <= r["cases"] <= r["cases_with_reason"] for r in rows)
+    assert not any("UNKNOWN INDICATION" in r["indication"] for r in rows)
+
+
+@pytest.fixture()
+def small_store(tmp_path):
+    def pair(reaction, observed, lower, background=50, status="POTENTIAL_SIGNAL"):
+        return {"drug_name": "D", "reaction_term": reaction, "observed_cases": observed, "ROR_CI_lower": lower,
+                "background_cases": background, "screening_status": status}
+    base = tmp_path / "latest"
+    for folder in ("safety_signals/role_policy=primary", "drug_indications"):
+        (base / folder).mkdir(parents=True)
+    (base / "gold_metrics.json").write_text("{}")
+    pq.write_table(pa.Table.from_pylist([
+        pair("CLEAR", 10, 3.0), pair("LOW_RATIO", 500, 2.9), pair("FEW_CASES", 9, 40.0), pair("NO_BACKGROUND", 50, 40.0, 9),
+        pair("NOT_SCREENED", 50, 40.0, status="NOT_FLAGGED"), pair("ECZEMA", 100, 9.0), pair("RARE_REASON", 100, 9.0),
+        pair("DYSKINESIA", 1000, 9.0), pair("DRUG ABUSE", 100, 9.0)]), base / "safety_signals/role_policy=primary/p.parquet")
+    pq.write_table(pa.Table.from_pylist([
+        {"drug_key": "D", "indication": i, "cases": n, "cases_with_reason": 2000}
+        for i, n in (("ECZEMA", 900), ("RARE_REASON", 30), ("DYSKINESIA", 100), ("DRUG ABUSE", 900))]), base / "drug_indications/p.parquet")
+    return GoldStore(tmp_path)
+
+
+def test_stands_out_needs_cases_strength_and_background(small_store):
+    every = small_store.signals(status=None)["items"]
+    strong = {r["reaction_term"] for r in every if r["stands_out"]}
+    assert "CLEAR" in strong and not strong & {"LOW_RATIO", "FEW_CASES", "NO_BACKGROUND", "NOT_SCREENED"}
+    assert {r["reaction_term"] for r in small_store.signals(status=None, stands_out=True)["items"]} == strong
+
+
+def test_treated_illness_is_not_confused_with_real_side_effects(small_store):
+    marked = {r["reaction_term"] for r in small_store.signals(status=None)["items"] if r["treated_illness"]}
+    assert marked == {"ECZEMA"}   # not a rare reason, a side effect sometimes entered as the reason, or misuse
+
+
+def test_older_gold_without_reasons_still_works(small_store, tmp_path):
+    (tmp_path / "latest/drug_indications/p.parquet").unlink()
+    (tmp_path / "latest/drug_indications").rmdir()
+    assert not any(r["treated_illness"] for r in small_store.signals(status=None)["items"])

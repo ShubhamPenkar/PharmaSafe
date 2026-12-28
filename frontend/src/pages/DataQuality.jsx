@@ -7,7 +7,7 @@ import { LIMITS, num, quarterName, quarterRange, useAsync } from '../lib';
 const STEPS = [
   ['People send reports', 'Patients, doctors and drug companies tell the FDA about problems people had while taking a drug.'],
   ['We tidy them up', 'We remove repeated versions of a report and group brand names, so Lipitor counts as atorvastatin.'],
-  ['We compare', 'We check whether a problem comes up more with one drug than with all the others.'],
+  ['We compare', 'A problem stands out when it is reported at least 3 times as often with one drug as with the others, even after allowing for chance.'],
 ];
 const RULES = [
   ['min_cases', 'Enough cases', 'at least', 'cases'], ['min_prr', 'Reported more often than with other drugs', 'at least', 'PRR'],
@@ -58,12 +58,16 @@ export default function DataQuality() {
       <details open={passed < checks.length}>
         <summary className="link cursor-pointer w-fit text-lg">Details for experts</summary>
         <div className="space-y-8 mt-6">
-        <Card title="What counts as a signal" note="A pair must pass all four tests. They are loose on purpose, so that fewer real problems slip through.">
+        <Card title="What counts as a signal" note="A pair must pass all four tests. They are loose on purpose, so that fewer real problems slip through. About half of all pairs pass, so the app only says a problem stands out when it clears a higher bar.">
           {!overview.data ? <Loading /> : (
             <dl className="divide-y divide-line text-sm">
               {RULES.filter(([k]) => overview.data.criteria?.[k] != null).map(([k, name, word, unit]) => (
                 <div key={k} className="flex justify-between gap-4 py-3"><dt>{name}</dt><dd className="text-muted text-right">{unit === 'cases' ? `${word} ${overview.data.criteria[k]} cases` : `${unit} ${word} ${overview.data.criteria[k]}`}</dd></div>
               ))}
+              {overview.data.stands_out_criteria && (
+                <div className="flex justify-between gap-4 py-3"><dt className="font-semibold">To stand out, it also needs</dt>
+                  <dd className="text-muted text-right">ROR, lower 95% limit at least {overview.data.stands_out_criteria.min_ror_ci_lower}, {overview.data.stands_out_criteria.min_cases} cases, and {overview.data.stands_out_criteria.min_background} cases without the drug</dd></div>
+              )}
             </dl>
           )}
         </Card>

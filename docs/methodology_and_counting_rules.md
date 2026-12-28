@@ -113,6 +113,11 @@ Pairs with fewer than `output.min_stored_cases` cases are not stored in Gold bec
 
 ---
 
+### 4.5.1 "Stands out" and treated illnesses (serving layer)
+`POTENTIAL_SIGNAL` is a permissive screen. The API and app also mark each pair with:
+- **`stands_out`**: a `POTENTIAL_SIGNAL` with at least 10 cases, a ROR lower 95% limit of at least 3, and at least 10 cases of the reaction without the drug. The stored statistics and flags do not change. These limits are project choices.
+- **`treated_illness`**: the reaction is probably the reason for use, not an effect. `drug_indications` counts cases per reported reason (FAERS `INDI`, joined to the primary suspect drug by its sequence number; "unknown indication" is left out). A pair is marked when the same term makes up at least 2% of the drug's cases that give a reason, and is given as the reason at least 0.2 times as often as it is reported as a reaction. Overdose, misuse, self-harm and product terms are never marked. Only identical terms match, so related illnesses can be missed. The mark is a caution: a treated illness can also be made worse by a drug.
+
 ## 4.6 Temporal analytics
 A case's *quarter* is the source (FDA publication) quarter of its canonical report version; it is distinct from event date, receipt date and extraction date. Quarters partition the case population, and per-quarter statistics use only that quarter's cases. Changes describe reporting patterns, not incidence.
 

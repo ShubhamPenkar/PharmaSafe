@@ -172,6 +172,7 @@ Every source column as a string, plus `_source_quarter`, `_source_file`, `_inges
 | `case_reaction`, `case_outcome` | one row per (`caseid`, `pt`) / (`caseid`, `outc_cod`) |
 | `drug_summary`, `reaction_summary`, `outcome_summary`, `quarterly_trends`, `drug_name_index` | counts of unique cases |
 | `drug_outcomes`, `drug_sex`, `drug_age`, `drug_quarterly` | per-drug profiles by `role_policy` |
+| `drug_indications` | `drug_key`, `indication`, `cases` (at least 5), `cases_with_reason`; reported reasons for use, drug as primary suspect |
 | `drug_event_counts/role_policy=*` | `drug_key`, `pt`, `a`, `b`, `c`, `d`, `n_drug`, `n_event`, `n_eligible_cases` |
 | `safety_signals/role_policy=*` | `drug_name`, `reaction_term`, `analysis_period`, `observed_cases`, `expected_cases`, `background_cases`, `a`-`d`, `ROR`, `ROR_CI_lower/upper`, `PRR`, `PRR_CI_*`, `chi2_yates`, `zero_corrected`, `screening_status`, `screening_reasons`, `method_version`, `analysis_timestamp` |
 | `temporal/quarterly_signals`, `temporal/signal_persistence`, `temporal/quarterly_reaction_counts` | per-quarter statistics and persistence |

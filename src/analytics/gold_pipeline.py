@@ -8,6 +8,7 @@ Builds, for one snapshot (the latest canonical view, or "as of" a source quarter
   case_outcome       one row per (caseid, outcome code)
   drug_summary       drug-level case counts by role
   reaction_summary   reaction-level case counts
+  drug_indications   reasons for use reported for each drug as primary suspect
   quarterly_trends   case counts per report quarter (quarter of the canonical version)
   drug_event_counts  2x2 contingency counts per role policy
   safety_signals     ROR / PRR / CIs / screening per role policy
@@ -44,6 +45,9 @@ from src.signal_detection.signal_engine import (
 
 logger = get_logger("PharmaSafe.Gold")
 
+MIN_INDICATION_CASES = 5
+# Placeholders that say no reason was given
+NO_REASON_GIVEN = ["PRODUCT USED FOR UNKNOWN INDICATION", "ILL-DEFINED DISORDER"]
 SERIOUS_OUTCOMES = ["DE", "LT", "HO", "DS", "CA", "RI", "OT"]
 MAX_REPORTED_NAMES = 20
 CASE_DESCRIPTORS = [
@@ -178,6 +182,8 @@ class GoldPipeline:
         self._write(case_outcome.groupBy("outc_cod").agg(count(lit(1)).alias("cases")), out_dir, "outcome_summary")
         self._build_drug_profiles(case_drug, case_summary, case_outcome, out_dir)
 
+        self.build_drug_indications(canonical_keys, out_dir)
+
         signal_metrics = self._run_signals(case_drug, case_reaction, out_dir, snapshot)
 
         metrics = {
@@ -197,6 +203,25 @@ class GoldPipeline:
             json.dump(metrics, f, indent=2, default=str)
         logger.info("Gold snapshot '%s' complete in %.1fs", snapshot, metrics["duration_seconds"])
         return metrics
+
+    def build_drug_indications(self, canonical_keys: DataFrame, out_dir: Path) -> DataFrame:
+        """
+        Cases per (drug as primary suspect, reported reason for use), with the drug's cases that give any reason.
+        INDI rows belong to one drug of the report through its sequence number, so another drug's reason is never used.
+        """
+        drugs = (
+            self._silver("drug").filter((col("role_cod_norm") == "PS") & col("drug_ingredients").isNotNull())
+            .join(canonical_keys, on="primaryid", how="inner")
+            .select("primaryid", col("drug_seq_int").alias("seq"), explode("drug_ingredients").alias("drug_key"))
+        )
+        reasons = (
+            self._silver("indi").filter(col("indi_pt_norm").isNotNull() & ~col("indi_pt_norm").isin(NO_REASON_GIVEN))
+            .select("primaryid", col("indi_drug_seq_int").alias("seq"), col("indi_pt_norm").alias("indication"))
+        )
+        given = drugs.join(reasons, on=["primaryid", "seq"], how="inner").select("primaryid", "drug_key", "indication").distinct()
+        totals = given.groupBy("drug_key").agg(countDistinct("primaryid").alias("cases_with_reason"))
+        counts = given.groupBy("drug_key", "indication").agg(count(lit(1)).alias("cases")).filter(col("cases") >= MIN_INDICATION_CASES)
+        return self._write(counts.join(totals, on="drug_key").coalesce(1), out_dir, "drug_indications")
 
     def _build_drug_profiles(self, case_drug: DataFrame, case_summary: DataFrame, case_outcome: DataFrame, out_dir: Path) -> None:
         """Per-drug outcome, demographic and quarterly profiles for each role policy (cases counted once)."""

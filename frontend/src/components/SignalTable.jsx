@@ -3,7 +3,7 @@ import { Compare } from './Compare';
 import { Gap, GapAxis, GapLegend, scaleMax } from './Gap';
 import { Badge, StatusBadges } from './ui';
 import { expected, num, ratio, term } from '../lib';
-import { drugInfo, effectName, maybeIllness, plainEffect } from '../plain';
+import { drugInfo, effectName, plainEffect } from '../plain';
 
 /** Everyday name first, with the medical one beside it when they differ. */
 export const effectLabel = (s) => ({ title: effectName(s.reaction_term), medical: plainEffect(s.reaction_term) && term(s.reaction_term) });
@@ -43,7 +43,7 @@ export default function SignalTable({ items, onSelect, label = effectAndDrug, he
                     : <span className="text-base leading-snug font-semibold">{title}</span>}
                   {sub && <span className="block text-muted mt-0.5">{sub}</span>}
                   {expert && medical && <span className="block text-muted mt-0.5">Medical term: {medical}</span>}
-                  {s.drug_name && maybeIllness(s.drug_name, s.reaction_term) && <span className="block mt-1.5"><Badge>May be the illness it treats</Badge></span>}
+                  {s.treated_illness && <span className="block mt-1.5"><Badge title="Many reports give this as the reason for taking the drug">May be why people take it</Badge></span>}
                   <span className="block sm:hidden text-muted mt-0.5">{num(s.observed_cases)} reports</span>
                 </td>
                 <td><Compare signal={s} /></td>

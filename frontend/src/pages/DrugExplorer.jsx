@@ -4,7 +4,7 @@ import RolePolicy from '../components/RolePolicy';
 import SignalTable, { effectLabel } from '../components/SignalTable';
 import { BarList, Card, Empty, LoadError, Loading, Page, Segmented, shares, Toggle } from '../components/ui';
 import { fetchDrugDetail, fetchOverview } from '../api/client';
-import { hasWeakBackground, isFlagged, num, OUTCOME_NAMES, quarterName, term, useAsync } from '../lib';
+import { num, OUTCOME_NAMES, quarterName, term, useAsync } from '../lib';
 import { drugInfo } from '../plain';
 
 const REACTION_LIMIT = 200;
@@ -13,7 +13,7 @@ const AGE_ORDER = ['0-17', '18-44', '45-64', '65-74', '75+', 'Unknown'];
 const SEX = { F: 'Female', M: 'Male' };
 const COUNTED = { primary: 'as the main suspect', all_suspect: 'as a suspect', all_reported: 'among the drugs taken' };
 const EMPTY = {
-  standouts: 'Nothing is reported more than usual with enough reports to be sure.',
+  standouts: 'Nothing is reported far enough above usual to stand out.',
   all: 'There are not enough reports to compare.', issues: 'No problems with using the product were reported often enough to list.',
 };
 
@@ -71,10 +71,12 @@ function Profile({ drug, rolePolicy, onRolePolicy, onOpenSignal, expert, onExper
 
   const effects = d.reactions.filter((s) => !s.product_issue);
   const views = {
-    standouts: effects.filter((s) => isFlagged(s) && s.observed_cases >= 10 && !hasWeakBackground(s)).sort((a, b) => b.ROR_CI_lower - a.ROR_CI_lower),
+    standouts: effects.filter((s) => s.stands_out).sort((a, b) => a.treated_illness - b.treated_illness || b.ROR_CI_lower - a.ROR_CI_lower),
     all: effects,
     issues: d.reactions.filter((s) => s.product_issue),
   };
+  const treated = views.standouts.filter((s) => s.treated_illness).length;
+  const sideEffects = views.standouts.length - treated;
   const view = chosenView || (views.standouts.length ? 'standouts' : 'all');
   const list = views[view];
   const shown = all ? list : list.slice(0, FIRST_ROWS);
@@ -88,17 +90,18 @@ function Profile({ drug, rolePolicy, onRolePolicy, onOpenSignal, expert, onExper
       <Page title={name} intro={info ? `Sold as ${info.brands}. Used for ${info.use}.` : names.length ? `Also called ${names.slice(0, 3).map(term).join(', ')}` : null}>
         <p className="text-xl leading-relaxed max-w-3xl">
           <b className="font-semibold">{num(cases)} reports</b> name {name} {COUNTED[rolePolicy]}.{' '}
-          {views.standouts.length > 0
-            ? <>{d.reactions.length >= REACTION_LIMIT ? 'Among the problems reported most, ' : ''}<b className="font-semibold">{views.standouts.length} side {views.standouts.length === 1 ? 'effect comes' : 'effects come'} up more than usual</b>.</>
-            : 'No side effect clearly comes up more than usual.'}
+          {sideEffects > 0
+            ? <>{d.reactions.length >= REACTION_LIMIT ? 'Among the problems reported most, ' : ''}<b className="font-semibold">{sideEffects} side {sideEffects === 1 ? 'effect stands' : 'effects stand'} out</b>.</>
+            : 'No side effect clearly stands out.'}
+          {treated > 0 && ` ${treated} more may be ${treated === 1 ? 'a reason' : 'reasons'} people take it.`}
         </p>
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_19rem] gap-8 items-start">
           <Card title="What people report" flush actions={<Toggle checked={expert} onChange={onExpert}>Expert details</Toggle>}>
             <div className="px-5 pb-4">
-              <Segmented label="What to show" options={[['standouts', 'More than usual'], ['all', 'Most common'], ['issues', 'Product problems']]} value={view} onChange={(v) => { setView(v); setAll(false); }} />
+              <Segmented label="What to show" options={[['standouts', 'Stands out'], ['all', 'Most common'], ['issues', 'Product problems']]} value={view} onChange={(v) => { setView(v); setAll(false); }} />
               <p className="mt-3 text-sm text-muted">
-                {{ standouts: `Problems reported more with ${name} than with other drugs, clearest first.`, all: `Problems reported most often with ${name}, even if they are just as common with other drugs.`,
+                {{ standouts: `Problems reported at least 3 times as often with ${name}, even after allowing for chance. Clearest first.`, all: `Problems reported most often with ${name}, even if they are just as common with other drugs.`,
                   issues: 'Trouble with taking, storing or using the product, such as missed doses.' }[view]}
               </p>
             </div>

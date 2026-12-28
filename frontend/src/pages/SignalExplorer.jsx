@@ -10,9 +10,9 @@ import { download, errorText, MIN_BACKGROUND, num, term, useAsync } from '../lib
 import { effectName, plainEffect } from '../plain';
 
 const PAGE_SIZE = 25;
-const DEFAULTS = { drug: '', reaction: '', issues: false, minCases: '100', status: 'POTENTIAL_SIGNAL', sortBy: 'observed_cases', stable: true };
+const DEFAULTS = { drug: '', reaction: '', issues: false, minCases: '100', status: 'STANDS_OUT', sortBy: 'observed_cases', stable: true };
 const EVERYDAY = ['ALOPECIA', 'WEIGHT INCREASED', 'WEIGHT DECREASED', 'INSOMNIA', 'HEADACHE', 'PRURITUS', 'ARTHRALGIA', 'MYALGIA', 'DEPRESSION', 'MEMORY IMPAIRMENT', 'HYPERTENSION', 'VISION BLURRED'];
-const CSV_COLUMNS = ['drug_name', 'reaction_term', 'observed_cases', 'expected_cases', 'background_cases', 'ROR', 'ROR_CI_lower', 'ROR_CI_upper', 'PRR', 'chi2_yates', 'screening_status'];
+const CSV_COLUMNS = ['drug_name', 'reaction_term', 'observed_cases', 'expected_cases', 'background_cases', 'ROR', 'ROR_CI_lower', 'ROR_CI_upper', 'PRR', 'chi2_yates', 'screening_status', 'stands_out', 'treated_illness'];
 
 const Field = ({ label, children }) => <label className="block text-sm text-muted min-w-0"><span className="block mb-1.5">{label}</span>{children}</label>;
 
@@ -82,7 +82,7 @@ function Explorer({ effect, rolePolicy, onRolePolicy, darkMode, onOpenSignal, na
           </Field>
           <Field label="Show">
             <select className="field w-full" value={filters.status} onChange={set('status')}>
-              <option value="POTENTIAL_SIGNAL">Signals only</option><option value="NOT_FLAGGED">Pairs that are not signals</option><option value="All">All pairs</option>
+              <option value="STANDS_OUT">Stands out</option><option value="POTENTIAL_SIGNAL">All signals, including weak ones</option><option value="NOT_FLAGGED">Pairs that are not signals</option><option value="All">All pairs</option>
             </select>
           </Field>
           <Field label="Minimum reports"><input className="field w-full" type="number" min="0" value={filters.minCases} onChange={set('minCases')} /></Field>
@@ -95,7 +95,7 @@ function Explorer({ effect, rolePolicy, onRolePolicy, darkMode, onOpenSignal, na
         </div>
       )}
 
-      <Card flush title={!table.data ? 'Loading' : filters.status !== 'POTENTIAL_SIGNAL' ? `${num(total)} pairs` : effect ? `${num(total)} ${total === 1 ? 'drug' : 'drugs'}` : 'Side effects that stand out'}
+      <Card flush title={!table.data ? 'Loading' : filters.status !== 'STANDS_OUT' ? `${num(total)} pairs` : effect ? `${num(total)} ${total === 1 ? 'drug' : 'drugs'}` : 'Side effects that stand out'}
         note={shownView === 'chart' ? `${total > 200 ? 'The first 200' : 'All'} in this order. Further right means more cases, higher means it stands out more.` : filters.sortBy === 'ROR_CI_lower' ? 'Clearest first. Select one to see what it means.' : 'Select one to see what it means.'}
         actions={(
           <div className="flex flex-wrap items-center gap-4">

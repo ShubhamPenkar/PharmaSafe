@@ -61,7 +61,8 @@ export const fetchSignals = async ({
   if (drug) params.drug = drug;
   if (hideIssues) params.exclude_product_issues = true;
   if (reaction) Object.assign(params, { reaction, exact_reaction: exactReaction });
-  if (status && status !== 'All') params.status = status;
+  if (status === 'STANDS_OUT') params.stands_out = true;
+  else if (status && status !== 'All') params.status = status;
 
   const res = await api.get('/signals', { params });
   return res.data;

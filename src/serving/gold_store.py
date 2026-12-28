@@ -24,6 +24,15 @@ SIGNAL_COLUMNS = [
 ]
 MIN_BACKGROUND_CASES = 10     # fewer cases of the reaction without the drug makes ROR/PRR unstable
 MIN_SHORT_REPORT_CASES = 3
+# "Stands out" is stricter than POTENTIAL_SIGNAL, which is loose on purpose and flags about half of all pairs
+STANDS_OUT = {"min_cases": 10, "min_ror_ci_lower": 3.0, "min_background": MIN_BACKGROUND_CASES}
+# A reaction is marked as the treated illness when it is a usual reason for taking the drug (share of cases giving a
+# reason) and is reported as that reason often enough, compared with how often it is reported as a reaction. The second
+# test keeps real side effects that a few reports also enter as the reason, such as dyskinesia with levodopa.
+MIN_REASON_SHARE = 0.02
+MIN_REASON_TO_REACTION = 0.2
+# Harm from how a drug was taken is never treated as an illness the drug is for
+NEVER_ILLNESS = r"SUICID|OVERDOSE|POISON|ABUSE|MISUSE|TOXICITY|SELF-INJUR|WITHDRAWAL|DEPENDENCE|ADVERSE DRUG REACTION|\bDEATH\b"
 # Reaction terms about how a product was used, made or supplied, rather than what happened to a person's body
 PRODUCT_ISSUE = (r"\bPRODUCT\b|\bDEVICE\b|\bDOSE\b|DOSAGE|OFF LABEL|PRESCRI|DISPENS|MEDICATION ERROR|DRUG INEFFECTIVE|DRUG EFFECT|"
                  r"DRUG EFFECTIVE|DRUG DELIVERY|THERAPY|THERAPEUTIC|\bTREATMENT\b|EXPOSURE|UNDERDOSE|SYRINGE|NEEDLE|INSURANCE|NO ADVERSE EVENT")
@@ -42,6 +51,7 @@ class GoldStore:
         self.reports_dir = Path(reports_dir) if reports_dir else None
         self.silver_dir = Path(silver_dir) if silver_dir else None
         self._metrics: Optional[Dict[str, Any]] = None
+        self._reasons: Optional[Dict[tuple, tuple]] = None
         if not (self.base / "gold_metrics.json").exists():
             raise FileNotFoundError(f"No Gold snapshot at {self.base}. Run scripts/run_gold_pipeline.py first.")
 
@@ -82,6 +92,7 @@ class GoldStore:
             "quarters": m["report_quarters"],
             "eligible_cases_N": sig["eligible_cases_N"],
             "criteria": sig["criteria"],
+            "stands_out_criteria": STANDS_OUT,
         }
 
     def top_reactions(self, n: int = 20) -> List[Dict[str, Any]]:
@@ -155,15 +166,42 @@ class GoldStore:
     def signals_table(self, role_policy: str = "primary", columns: Optional[List[str]] = None, filter: Optional[pc.Expression] = None) -> pa.Table:
         return self.table(f"safety_signals/role_policy={role_policy}", columns=columns, filter=filter)
 
+    def _reason_for_use(self, drug: str, reaction: str) -> Optional[tuple]:
+        if self._reasons is None:   # absent from Gold built before this table existed
+            rows = _records(self.table("drug_indications")) if self.exists("drug_indications") else []
+            self._reasons = {(r["drug_key"], r["indication"]): (r["cases"], r["cases"] / r["cases_with_reason"]) for r in rows}
+        return self._reasons.get((drug, reaction))
+
+    def treated_illness(self, drug: str, reaction: str, observed_cases: int) -> bool:
+        """True when the reports themselves give this reaction as a usual reason for taking the drug."""
+        reason = self._reason_for_use(drug, reaction)
+        return bool(reason and reason[1] >= MIN_REASON_SHARE and reason[0] >= MIN_REASON_TO_REACTION * observed_cases
+                    and not re.search(f"{NEVER_ILLNESS}|{PRODUCT_ISSUE}", reaction))
+
+    def _annotate(self, row: Dict[str, Any], role_policy: str) -> Dict[str, Any]:
+        return {
+            **row, "role_policy": role_policy,
+            "product_issue": bool(re.search(PRODUCT_ISSUE, row["reaction_term"])),
+            "treated_illness": self.treated_illness(row["drug_name"], row["reaction_term"], row["observed_cases"]),
+            "stands_out": (row["screening_status"] == "POTENTIAL_SIGNAL" and row["observed_cases"] >= STANDS_OUT["min_cases"]
+                           and row["ROR_CI_lower"] >= STANDS_OUT["min_ror_ci_lower"]
+                           and row["background_cases"] >= STANDS_OUT["min_background"]),
+        }
+
     def signals(self, role_policy: str = "primary", drug: Optional[str] = None, reaction: Optional[str] = None,
                 status: Optional[str] = "POTENTIAL_SIGNAL", min_cases: int = 0, sort_by: str = "ROR_CI_lower",
                 descending: bool = True, limit: int = 100, offset: int = 0, exact: bool = False,
-                min_background: int = 0, exact_reaction: bool = False, exclude_product_issues: bool = False) -> Dict[str, Any]:
+                min_background: int = 0, exact_reaction: bool = False, exclude_product_issues: bool = False,
+                stands_out: bool = False) -> Dict[str, Any]:
         if sort_by not in SORTABLE:
             raise ValueError(f"sort_by must be one of {sorted(SORTABLE)}")
         expr = pc.field("observed_cases") >= min_cases
         if min_background:   # pairs almost never reported without the drug give unstable, extreme ratios
             expr &= pc.field("background_cases") >= min_background
+        if stands_out:
+            status = "POTENTIAL_SIGNAL"
+            expr &= ((pc.field("observed_cases") >= STANDS_OUT["min_cases"]) & (pc.field("ROR_CI_lower") >= STANDS_OUT["min_ror_ci_lower"])
+                     & (pc.field("background_cases") >= STANDS_OUT["min_background"]))
         if status:
             expr &= pc.field("screening_status") == status
         for field, value, whole in (("drug_name", drug, exact), ("reaction_term", reaction, exact or exact_reaction)):
@@ -175,15 +213,14 @@ class GoldStore:
         t = self.signals_table(role_policy, columns=self._signal_columns(role_policy), filter=expr)
         total = t.num_rows
         t = t.sort_by([(sort_by, "descending" if descending else "ascending")]).slice(offset, limit)
-        items = [{**r, "role_policy": role_policy, "product_issue": bool(re.search(PRODUCT_ISSUE, r["reaction_term"]))} for r in _records(t)]
+        items = [self._annotate(r, role_policy) for r in _records(t)]
         return {"total": total, "offset": offset, "limit": limit, "items": items}
 
     def signal(self, drug: str, reaction: str, role_policy: str = "primary") -> Optional[Dict[str, Any]]:
         t = self.signals_table(role_policy, filter=(pc.field("drug_name") == drug.upper()) & (pc.field("reaction_term") == reaction.upper()))
         if t.num_rows == 0:
             return None
-        row = _records(t)[0]
-        row["role_policy"] = role_policy
+        row = self._annotate(_records(t)[0], role_policy)
         return {"signal": row, "explanation": explain_signal(row)}
 
     # -- temporal / combinations -----------------------------------------------------------------
@@ -215,8 +252,8 @@ class GoldStore:
     def combinations(self, drug: Optional[str] = None, status: Optional[str] = None, limit: int = 200,
                      include_unreliable: bool = False) -> List[Dict[str, Any]]:
         """
-        Pair-reaction signals by ROR lower limit. Unless include_unreliable, keeps only pairs with enough background
-        cases and with at least half of their cases (and MIN_SHORT_REPORT_CASES) in reports that list few drugs.
+        Pair-reaction signals by ROR lower limit. Unless include_unreliable, keeps only pairs that stand out (STANDS_OUT)
+        and with at least half of their cases (and MIN_SHORT_REPORT_CASES) in reports that list few drugs.
         """
         if not self.exists("combinations/combination_signals"):
             return []
@@ -228,7 +265,8 @@ class GoldStore:
             expr &= pc.field("screening_status") == status
         dataset = self._dataset("combinations/combination_signals")
         if not include_unreliable:
-            expr &= pc.field("background_cases") >= MIN_BACKGROUND_CASES
+            expr &= ((pc.field("background_cases") >= STANDS_OUT["min_background"]) & (pc.field("observed_cases") >= STANDS_OUT["min_cases"])
+                     & (pc.field("ROR_CI_lower") >= STANDS_OUT["min_ror_ci_lower"]))
             if "short_report_cases" in dataset.schema.names:   # absent from Gold built before this column existed
                 expr &= (pc.field("short_report_cases") >= MIN_SHORT_REPORT_CASES) & (pc.field("short_report_cases") * 2 >= pc.field("observed_cases"))
         # Millions of rows: rank on one column first, then read full rows only for the winners
@@ -237,7 +275,8 @@ class GoldStore:
             top = ranks.take(pc.select_k_unstable(ranks, limit, [("ROR_CI_lower", "descending")]))
             expr &= pc.field("ROR_CI_lower") >= pc.min(top["ROR_CI_lower"])
         order = [("ROR_CI_lower", "descending"), ("drug_1", "ascending"), ("drug_2", "ascending"), ("reaction_term", "ascending")]
-        return _records(dataset.to_table(filter=expr).sort_by(order).slice(0, limit))
+        return [{**r, "treated_illness": any(self.treated_illness(r[d], r["reaction_term"], r["observed_cases"]) for d in ("drug_1", "drug_2"))}
+                for r in _records(dataset.to_table(filter=expr).sort_by(order).slice(0, limit))]
 
     def top_combinations(self, limit: int = 50) -> List[Dict[str, Any]]:
         if not self.exists("combinations/drug_combinations"):
