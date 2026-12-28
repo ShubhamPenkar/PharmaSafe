@@ -10,10 +10,13 @@ const nameOf = (parts) => { const name = parts.map((p) => drugTitle(p).toLowerCa
 function Picker({ onOpen }) {
   const { data, error, reload } = useAsync(fetchConditions, []);
   return (
-    <Page title="Search by disease" intro="Pick a disease to see which drugs are commonly used for it in India.">
+    <Page title="Search by disease" intro="Pick a disease to see which drugs are used for it in India.">
       {error ? <LoadError error={error} onRetry={reload} /> : !data ? <Loading /> : !data.length ? <Card><Empty>No disease data found.</Empty></Card> : (
+        [...new Set(data.map((c) => c.group))].map((group) => (
+        <section key={group}>
+        <h2 className="text-lg font-semibold mb-3">{group}</h2>
         <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {data.map((c) => (
+          {data.filter((c) => c.group === group).map((c) => (
             <li key={c.id}>
               <button onClick={() => onOpen(c.id)} className="card w-full h-full p-5 text-left transition-colors hover:border-accent">
                 <span className="block text-lg font-semibold">{c.name}</span>
@@ -22,6 +25,8 @@ function Picker({ onOpen }) {
             </li>
           ))}
         </ul>
+        </section>
+        ))
       )}
     </Page>
   );
@@ -65,23 +70,25 @@ function Condition({ id, navigate }) {
   if (error?.response?.status === 404) return <Page title="Disease not found" actions={back}><Card><Empty>We only cover a few common diseases so far.</Empty></Card></Page>;
   if (error) return <LoadError error={error} onRetry={reload} />;
   if (!c) return <Loading />;
-  const studied = c.drugs.filter((d) => d.share != null || d.finding);
-  const listed = c.drugs.filter((d) => d.share == null && !d.finding);
+  const by = (basis) => c.drugs.filter((d) => d.basis === basis);
+  const [studied, guided, listed] = [by('study'), by('guideline'), by('listed')];
   const rows = (drugs) => (
     <ul className="divide-y divide-line border-t border-line">
       {drugs.map((d) => <Drug key={d.parts.join('+')} drug={d} onOpenDrug={(p) => navigate('drugs', p)} />)}
     </ul>
   );
   return (
-    <Page title={c.name} intro="Drugs commonly used for this in India." actions={back}>
-      <Notice>This shows what is common, not what is best for you. The right drug depends on your age, other illnesses and other medicines, so ask a doctor or pharmacist.</Notice>
-      <Card title="What Indian studies found" note="We show a percentage only where a study gives a clear one. Some people take more than one drug." flush>{rows(studied)}</Card>
-      {listed.length > 0 && <Card title="Also on India's essential medicines list" note="The government lists these for this kind of illness. We found no clear figure for how often they are used." flush>{rows(listed)}</Card>}
+    <Page title={c.name} intro="Drugs used for this in India." actions={back}>
+      <Notice>This is general information, not advice on what is best for you. The right drug depends on your age, other illnesses and other medicines, so ask a doctor or pharmacist.</Notice>
+      {c.caution && <Notice kind="warn">{c.caution}</Notice>}
+      {studied.length > 0 && <Card title="What Indian studies found" note="We show a percentage only where a study gives a clear one. Some people take more than one drug." flush>{rows(studied)}</Card>}
+      {guided.length > 0 && <Card title="What the national guideline says" note="This is what the government advises, not a count of what doctors prescribe." flush>{rows(guided)}</Card>}
+      {listed.length > 0 && <Card title={`${studied.length || guided.length ? 'Also on' : 'On'} India's essential medicines list`} note="Medicines on the government's list that are used for this. We found no clear figure for how often." flush>{rows(listed)}</Card>}
       <Card title="Where this comes from">
         <ul className="space-y-3 text-sm max-w-3xl">
-          {c.studies.map((s) => <li key={s.url}>{s.text} {s.limits && <span className="text-muted">{s.limits}</span>} <a className="link" href={s.url} target="_blank" rel="noreferrer">Read the study</a></li>)}
+          {c.studies.map((s) => <li key={s.url}>{s.text} {s.limits && <span className="text-muted">{s.limits}</span>} <a className="link" href={s.url} target="_blank" rel="noreferrer">Open the source</a></li>)}
           <li>Essential medicines: <a className="link" href={c.essential_list.url} target="_blank" rel="noreferrer">{c.essential_list.name}</a>, Government of India.</li>
-          <li className="text-muted">India has no national survey of what doctors prescribe, so these studies show a part of the country, not all of it. The side effect reports come mostly from the US.</li>
+          <li className="text-muted">India has no national survey of what doctors prescribe, {studied.length ? 'so these studies show a part of the country, not all of it.' : 'and we found no good Indian study of what is used most for this.'} The side effect reports come mostly from the US.</li>
         </ul>
       </Card>
     </Page>

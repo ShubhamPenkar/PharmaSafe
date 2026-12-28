@@ -30,6 +30,9 @@ function Example({ onOpen }) {
   );
 }
 
+// Diseases offered on Home; the rest are one click away
+const COMMON = ['high-blood-pressure', 'type-2-diabetes', 'asthma', 'fever-and-pain', 'typhoid', 'tuberculosis', 'acid-reflux', 'depression'];
+
 export default function Overview({ navigate, onOpenSignal }) {
   const { data: d, error, reload } = useAsync(() => fetchOverview(), []);
   const { data: conditions } = useAsync(() => fetchConditions().catch(() => []), []);
@@ -57,7 +60,8 @@ export default function Overview({ navigate, onOpenSignal }) {
             <h2 className="text-2xl font-bold tracking-tight">Start from a disease</h2>
             <p className="mt-1 text-muted">See which drugs people commonly use for it.</p>
             <ul className="flex flex-wrap gap-2 mt-5">
-              {conditions.map((c) => <li key={c.id}><button className="btn rounded-full" onClick={() => navigate('conditions', c.id)}>{c.name}</button></li>)}
+              {conditions.filter((c) => COMMON.includes(c.id)).map((c) => <li key={c.id}><button className="btn rounded-full" onClick={() => navigate('conditions', c.id)}>{c.name}</button></li>)}
+              <li><a className="btn rounded-full" href="#/conditions">All {conditions.length} diseases</a></li>
             </ul>
           </section>
         )}

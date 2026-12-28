@@ -253,7 +253,7 @@ class GoldStore:
         return label["label_id"] if label and reaction in label["terms"] else None
 
     def conditions(self) -> List[Dict[str, Any]]:
-        return [{"id": c["id"], "name": c["name"], "also": c["also"], "top_drugs": [d["parts"] for d in c["drugs"][:3]]}
+        return [{"id": c["id"], "name": c["name"], "group": c.get("group"), "also": c["also"], "top_drugs": [d["parts"] for d in c["drugs"][:3]]}
                 for c in self.drug_use.get("conditions", [])]
 
     def condition(self, condition_id: str) -> Optional[Dict[str, Any]]:

@@ -57,7 +57,7 @@
      "share": 12.6,
      "people": 962,
      "on_label": true,
-     "label_id": "017bc6a3-5b3d-2381-e063-6394a90abece"
+     "label_id": "01ad3531-5ed9-434c-b7d5-02d72aa82e46"
     },
     {
      "parts": [
@@ -580,33 +580,11 @@
    },
    "HYDROCHLOROTHIAZIDE": {
     "on_label": true,
-    "label_id": "017bc6a3-5b3d-2381-e063-6394a90abece"
+    "label_id": "01ad3531-5ed9-434c-b7d5-02d72aa82e46"
    },
    "LABETALOL": {
     "on_label": true,
     "label_id": "04f9dcdf-4023-48ee-9e7d-ca9366d9db72"
-   }
-  },
-  "type-2-diabetes": {
-   "METFORMIN": {
-    "on_label": true,
-    "label_id": "011de1a5-1ac0-4831-9e8d-26ec79ba2205"
-   },
-   "GLIMEPIRIDE": {
-    "on_label": true,
-    "label_id": "0003458f-352a-46fa-9d99-230daa76ae29"
-   },
-   "TENELIGLIPTIN": {
-    "on_label": null,
-    "label_id": null
-   },
-   "INSULIN GLARGINE": {
-    "on_label": true,
-    "label_id": "0ad21db3-2b1c-4ed9-a687-bdd6a74d0aae"
-   },
-   "INSULIN HUMAN": {
-    "on_label": true,
-    "label_id": "29f4637b-e204-425b-b89c-7238008d8c10"
    }
   },
   "high-cholesterol": {
@@ -617,6 +595,62 @@
    "ROSUVASTATIN": {
     "on_label": true,
     "label_id": "02797697-300a-43db-92cf-9b78f08626be"
+   }
+  },
+  "heart-disease": {
+   "ASPIRIN": {
+    "on_label": null,
+    "label_id": null
+   },
+   "CLOPIDOGREL": {
+    "on_label": true,
+    "label_id": "0078fb3d-3595-4ae1-a059-1d5e81c879cf"
+   },
+   "ATORVASTATIN": {
+    "on_label": true,
+    "label_id": "00afce9b-48c9-487a-a738-e359c005c707"
+   },
+   "METOPROLOL": {
+    "on_label": true,
+    "label_id": "00940cc5-d2eb-4841-9138-de97d7b1c674"
+   },
+   "RAMIPRIL": {
+    "on_label": true,
+    "label_id": "01da05d8-e72e-4208-bf92-a5cd929f15ab"
+   },
+   "ISOSORBIDE DINITRATE": {
+    "on_label": true,
+    "label_id": "0e5842f2-74f6-1f02-01bc-07578bd3b393"
+   },
+   "NITROGLYCERIN": {
+    "on_label": true,
+    "label_id": "041f127e-5166-4484-bc1a-0a373d1187ae"
+   },
+   "DILTIAZEM": {
+    "on_label": true,
+    "label_id": "0089fc7a-a7aa-4873-b699-39a1b21616ca"
+   }
+  },
+  "heart-failure": {
+   "METOPROLOL": {
+    "on_label": true,
+    "label_id": "01908d20-0e16-4410-bd27-1b6df162ede4"
+   },
+   "RAMIPRIL": {
+    "on_label": true,
+    "label_id": "01da05d8-e72e-4208-bf92-a5cd929f15ab"
+   },
+   "SPIRONOLACTONE": {
+    "on_label": true,
+    "label_id": "0347c155-4164-46bb-a554-2d5b96489b6f"
+   },
+   "FUROSEMIDE": {
+    "on_label": true,
+    "label_id": "01a5f094-b473-4e46-9e61-69d5ec6dd766"
+   },
+   "DIGOXIN": {
+    "on_label": true,
+    "label_id": "03612934-62f4-4002-85af-6c66cd172acb"
    }
   },
   "asthma": {
@@ -643,6 +677,144 @@
    "IPRATROPIUM": {
     "on_label": true,
     "label_id": "133cc2ed-f018-4295-b84e-b24382299360"
+   }
+  },
+  "copd": {
+   "ALBUTEROL": {
+    "on_label": true,
+    "label_id": "04c8a345-0a0d-5a01-e063-6294a90a40d2"
+   },
+   "IPRATROPIUM": {
+    "on_label": true,
+    "label_id": "133cc2ed-f018-4295-b84e-b24382299360"
+   },
+   "BUDESONIDE": {
+    "on_label": true,
+    "label_id": "10ea5d87-6ed0-4fa5-a37b-2043c8560bc0"
+   },
+   "TIOTROPIUM": {
+    "on_label": true,
+    "label_id": "496b38ee-45b6-4bb2-a35e-9023c3b73719"
+   },
+   "BUDESONIDE+FORMOTEROL": {
+    "on_label": true,
+    "label_id": "0ce4cd21-ac96-4b39-9e1c-49f86c87fa1a"
+   }
+  },
+  "allergies": {
+   "CETIRIZINE": {
+    "on_label": true,
+    "label_id": "05324e41-ee3f-0e4b-e063-6294a90a102c"
+   },
+   "PHENIRAMINE": {
+    "on_label": null,
+    "label_id": null
+   },
+   "PREDNISOLONE": {
+    "on_label": true,
+    "label_id": "05d205c7-8f51-46b9-a6c5-4199bc432b26"
+   },
+   "EPINEPHRINE": {
+    "on_label": true,
+    "label_id": "01fd19cd-190c-4989-b733-60ba95941297"
+   }
+  },
+  "tuberculosis": {
+   "ETHAMBUTOL+ISONIAZID+PYRAZINAMIDE+RIFAMPIN": {
+    "on_label": null,
+    "label_id": null
+   },
+   "ETHAMBUTOL+ISONIAZID+RIFAMPIN": {
+    "on_label": null,
+    "label_id": null
+   }
+  },
+  "malaria": {
+   "CHLOROQUINE": {
+    "on_label": true,
+    "label_id": "06c69e2b-211b-4746-9f3a-f86d36520570"
+   },
+   "PRIMAQUINE": {
+    "on_label": true,
+    "label_id": "09531382-2e06-4164-a7e1-169a1488788a"
+   },
+   "ARTESUNATE+PYRIMETHAMINE+SULFADOXINE": {
+    "on_label": null,
+    "label_id": null
+   },
+   "ARTEMETHER+LUMEFANTRINE": {
+    "on_label": true,
+    "label_id": "7866ec19-dfac-47d4-a53f-511a12643cbf"
+   },
+   "QUININE": {
+    "on_label": true,
+    "label_id": "1f32f05c-a215-40be-b951-e41a7b54a8a0"
+   }
+  },
+  "typhoid": {
+   "CEFIXIME+OFLOXACIN": {
+    "on_label": null,
+    "label_id": null
+   },
+   "CEFIXIME": {
+    "on_label": false,
+    "label_id": "068e6edd-a5fe-40d8-8dcf-ac82b78dced4"
+   },
+   "AZITHROMYCIN": {
+    "on_label": false,
+    "label_id": "003307c5-3f73-4a5d-a704-bfdea3c656e8"
+   },
+   "SULFAMETHOXAZOLE+TRIMETHOPRIM": {
+    "on_label": false,
+    "label_id": "079c828c-148f-45b9-966e-d8906043b2a2"
+   },
+   "CEFTRIAXONE": {
+    "on_label": false,
+    "label_id": "03283208-8616-4117-9d2b-aa8046017a4f"
+   }
+  },
+  "urinary-infection": {
+   "NITROFURANTOIN": {
+    "on_label": true,
+    "label_id": "04af8b73-7e15-7da8-e063-6294a90af284"
+   },
+   "SULFAMETHOXAZOLE+TRIMETHOPRIM": {
+    "on_label": true,
+    "label_id": "079c828c-148f-45b9-966e-d8906043b2a2"
+   },
+   "FOSFOMYCIN": {
+    "on_label": true,
+    "label_id": "36bca22f-49ea-42ce-926b-035c42eb6038"
+   },
+   "LEVOFLOXACIN": {
+    "on_label": true,
+    "label_id": "05d179f5-b200-8597-e063-6394a90a10cc"
+   }
+  },
+  "skin-fungal-infection": {
+   "ITRACONAZOLE": {
+    "on_label": true,
+    "label_id": "23126370-8d6a-4027-bd8f-860e2776ba3a"
+   },
+   "LULICONAZOLE": {
+    "on_label": true,
+    "label_id": "7ccda3ba-9c98-468d-83c6-7f0cc7c88c33"
+   },
+   "TERBINAFINE": {
+    "on_label": true,
+    "label_id": "085e0809-6b7f-447e-976e-8276c29daad6"
+   },
+   "CLOTRIMAZOLE": {
+    "on_label": true,
+    "label_id": "02df90b9-4879-4e73-b03a-0e96f3d099ea"
+   },
+   "FLUCONAZOLE": {
+    "on_label": false,
+    "label_id": "01df20c4-7b94-044e-e063-6394a90a406a"
+   },
+   "GRISEOFULVIN": {
+    "on_label": true,
+    "label_id": "1c26d7a6-17d9-4a95-a4ee-cfc5fe6bb95d"
    }
   },
   "depression": {
@@ -711,24 +883,30 @@
     "label_id": null
    }
   },
-  "acid-reflux": {
-   "RABEPRAZOLE": {
+  "epilepsy": {
+   "LEVETIRACETAM": {
     "on_label": true,
-    "label_id": "04e88b86-e1dd-4c56-8359-45fbcc161f7d"
+    "label_id": "01aef7f7-6092-4e39-8451-dc02d8db9254"
    },
-   "PANTOPRAZOLE": {
+   "VALPROIC ACID": {
     "on_label": true,
-    "label_id": "014f9762-6948-46b7-8659-5c89f35ad8bf"
+    "label_id": "1286ab49-fa34-488e-e063-6394a90ad582"
    },
-   "OMEPRAZOLE": {
+   "PHENYTOIN": {
     "on_label": true,
-    "label_id": "0344268f-d8e6-48d5-b1e1-f750ed1d8a52"
-   }
-  },
-  "underactive-thyroid": {
-   "LEVOTHYROXINE": {
+    "label_id": "035a8d4e-2063-4240-83cb-d7eebcabe301"
+   },
+   "CARBAMAZEPINE": {
     "on_label": true,
-    "label_id": "008de8fd-150f-4022-8ccb-c8bfa94875c7"
+    "label_id": "047bc284-060a-4db9-bf37-75d10f95a0a6"
+   },
+   "CLOBAZAM": {
+    "on_label": true,
+    "label_id": "07e0ae51-cc71-427f-83cb-311b7fcc5993"
+   },
+   "PHENOBARBITAL": {
+    "on_label": true,
+    "label_id": "057992c1-29a0-4229-9c30-d787cb632eac"
    }
   },
   "rheumatoid-arthritis": {
@@ -751,6 +929,130 @@
    "AZATHIOPRINE": {
     "on_label": true,
     "label_id": "040d010a-b1b2-4db7-905d-8aa7f1bab0cd"
+   }
+  },
+  "fever-and-pain": {
+   "ACETAMINOPHEN": {
+    "on_label": null,
+    "label_id": null
+   },
+   "DICLOFENAC": {
+    "on_label": true,
+    "label_id": "02e90e33-384f-4e29-b508-2503def22214"
+   },
+   "ASPIRIN": {
+    "on_label": null,
+    "label_id": null
+   },
+   "IBUPROFEN": {
+    "on_label": true,
+    "label_id": "00872852-680a-41b3-901b-b991b12a176d"
+   },
+   "MEFENAMIC ACID": {
+    "on_label": true,
+    "label_id": "1e927779-411a-b5f5-e063-6394a90aae93"
+   }
+  },
+  "osteoarthritis": {
+   "ACETAMINOPHEN": {
+    "on_label": null,
+    "label_id": null
+   },
+   "IBUPROFEN": {
+    "on_label": true,
+    "label_id": "00872852-680a-41b3-901b-b991b12a176d"
+   },
+   "DICLOFENAC": {
+    "on_label": true,
+    "label_id": "02e90e33-384f-4e29-b508-2503def22214"
+   }
+  },
+  "gout": {
+   "ALLOPURINOL": {
+    "on_label": true,
+    "label_id": "005048dd-844f-468c-bf56-1a09727e3477"
+   },
+   "COLCHICINE": {
+    "on_label": true,
+    "label_id": "0f69b9c6-8c00-45e2-b950-34dc5ae62352"
+   }
+  },
+  "type-2-diabetes": {
+   "METFORMIN": {
+    "on_label": true,
+    "label_id": "011de1a5-1ac0-4831-9e8d-26ec79ba2205"
+   },
+   "GLIMEPIRIDE": {
+    "on_label": true,
+    "label_id": "0003458f-352a-46fa-9d99-230daa76ae29"
+   },
+   "TENELIGLIPTIN": {
+    "on_label": null,
+    "label_id": null
+   },
+   "INSULIN GLARGINE": {
+    "on_label": true,
+    "label_id": "0ad21db3-2b1c-4ed9-a687-bdd6a74d0aae"
+   },
+   "INSULIN HUMAN": {
+    "on_label": true,
+    "label_id": "29f4637b-e204-425b-b89c-7238008d8c10"
+   }
+  },
+  "acid-reflux": {
+   "RABEPRAZOLE": {
+    "on_label": true,
+    "label_id": "04e88b86-e1dd-4c56-8359-45fbcc161f7d"
+   },
+   "PANTOPRAZOLE": {
+    "on_label": true,
+    "label_id": "014f9762-6948-46b7-8659-5c89f35ad8bf"
+   },
+   "OMEPRAZOLE": {
+    "on_label": true,
+    "label_id": "0344268f-d8e6-48d5-b1e1-f750ed1d8a52"
+   }
+  },
+  "underactive-thyroid": {
+   "LEVOTHYROXINE": {
+    "on_label": true,
+    "label_id": "008de8fd-150f-4022-8ccb-c8bfa94875c7"
+   }
+  },
+  "anaemia": {
+   "FOLIC ACID+IRON": {
+    "on_label": null,
+    "label_id": null
+   },
+   "FOLIC ACID": {
+    "on_label": true,
+    "label_id": "03b0aee4-804a-de63-e063-6394a90a6635"
+   },
+   "IRON SUCROSE": {
+    "on_label": true,
+    "label_id": "3f109bdb-a412-43b2-84c7-9dad05e85a71"
+   },
+   "HYDROXOCOBALAMIN": {
+    "on_label": true,
+    "label_id": "a3087a39-f218-4f16-a1e7-17c39bb2eb69"
+   }
+  },
+  "chronic-kidney-disease": {
+   "TELMISARTAN": {
+    "on_label": false,
+    "label_id": "09d31eee-cd22-4918-a889-3eb4d2969525"
+   },
+   "AMLODIPINE": {
+    "on_label": false,
+    "label_id": "003dd1ec-16f8-4f96-b6a8-c4689d35892a"
+   },
+   "ATORVASTATIN": {
+    "on_label": false,
+    "label_id": "00afce9b-48c9-487a-a738-e359c005c707"
+   },
+   "ERYTHROPOIETIN": {
+    "on_label": true,
+    "label_id": "0c721ba4-ae19-417f-aae1-221ed1a0866a"
    }
   }
  },
@@ -786,6 +1088,30 @@
     "TACHYCARDIA",
     "TREMOR",
     "URTICARIA"
+   ]
+  },
+  "ALLOPURINOL": {
+   "label_id": "005048dd-844f-468c-bf56-1a09727e3477",
+   "terms": [
+    "ANAEMIA",
+    "DECREASED APPETITE",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "EOSINOPHILIA",
+    "HYPERSENSITIVITY",
+    "LEUKOPENIA",
+    "MYELOSUPPRESSION",
+    "NAUSEA",
+    "PRURITUS",
+    "RASH",
+    "SKIN REACTION",
+    "SOMNOLENCE",
+    "STEVENS-JOHNSON SYNDROME",
+    "THROMBOCYTOPENIA",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "VASCULITIS",
+    "WEIGHT DECREASED"
    ]
   },
   "ALPRAZOLAM": {
@@ -1044,6 +1370,81 @@
     "VOMITING"
    ]
   },
+  "AZITHROMYCIN": {
+   "label_id": "003307c5-3f73-4a5d-a704-bfdea3c656e8",
+   "terms": [
+    "ACUTE GENERALISED EXANTHEMATOUS PUSTULOSIS",
+    "ACUTE KIDNEY INJURY",
+    "AGITATION",
+    "ANAEMIA",
+    "ANAPHYLACTIC REACTION",
+    "ANGIOEDEMA",
+    "ANXIETY",
+    "ARRHYTHMIA",
+    "ARTHRALGIA",
+    "ASTHENIA",
+    "COLITIS",
+    "CONJUNCTIVITIS",
+    "CONSTIPATION",
+    "COUGH",
+    "DEAFNESS",
+    "DECREASED APPETITE",
+    "DERMATITIS",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "DYSPEPSIA",
+    "ECZEMA",
+    "ELECTROCARDIOGRAM QT PROLONGED",
+    "EOSINOPHILIA",
+    "ERYTHEMA",
+    "FACE OEDEMA",
+    "FATIGUE",
+    "FLATULENCE",
+    "FUNGAL INFECTION",
+    "GASTRITIS",
+    "HAEMOGLOBIN DECREASED",
+    "HEADACHE",
+    "HEPATIC FAILURE",
+    "HEPATITIS",
+    "HYPERHIDROSIS",
+    "HYPERSENSITIVITY",
+    "HYPOTENSION",
+    "INSOMNIA",
+    "JAUNDICE",
+    "JAUNDICE CHOLESTATIC",
+    "LEUKOPENIA",
+    "MALAISE",
+    "MYASTHENIA GRAVIS",
+    "NAUSEA",
+    "NERVOUSNESS",
+    "NEUTROPENIA",
+    "ORAL CANDIDIASIS",
+    "PALPITATIONS",
+    "PANCREATITIS",
+    "PHARYNGITIS",
+    "PLEURAL EFFUSION",
+    "PRURITUS",
+    "PYREXIA",
+    "RASH",
+    "RENAL FAILURE",
+    "SEIZURE",
+    "SKIN REACTION",
+    "SOMNOLENCE",
+    "STEVENS-JOHNSON SYNDROME",
+    "SYNCOPE",
+    "TACHYCARDIA",
+    "THROMBOCYTOPENIA",
+    "TINNITUS",
+    "TONSILLITIS",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "URTICARIA",
+    "VENTRICULAR ARRHYTHMIA",
+    "VENTRICULAR TACHYCARDIA",
+    "VERTIGO",
+    "VOMITING"
+   ]
+  },
   "BUDESONIDE": {
    "label_id": "10336e42-0e9d-45c4-80bc-5149d5ec9e1c",
    "terms": [
@@ -1271,6 +1672,218 @@
     "VOMITING"
    ]
   },
+  "CARBAMAZEPINE": {
+   "label_id": "047bc284-060a-4db9-bf37-75d10f95a0a6",
+   "terms": [
+    "ACUTE GENERALISED EXANTHEMATOUS PUSTULOSIS",
+    "ACUTE KIDNEY INJURY",
+    "AGITATION",
+    "AGRANULOCYTOSIS",
+    "ALOPECIA",
+    "ANAEMIA",
+    "ANAPHYLACTIC REACTION",
+    "ANGIOEDEMA",
+    "ARRHYTHMIA",
+    "CHILLS",
+    "CONGENITAL ANOMALY",
+    "CONJUNCTIVITIS",
+    "CONSTIPATION",
+    "DECREASED APPETITE",
+    "DERMATITIS",
+    "DERMATITIS EXFOLIATIVE",
+    "DIARRHOEA",
+    "DIPLOPIA",
+    "DIZZINESS",
+    "DRUG HYPERSENSITIVITY",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "DYSPNOEA",
+    "EOSINOPHILIA",
+    "ERYTHEMA",
+    "ERYTHEMA MULTIFORME",
+    "FALL",
+    "FATIGUE",
+    "HALLUCINATION",
+    "HEADACHE",
+    "HEPATIC FAILURE",
+    "HEPATITIS",
+    "HYPERSENSITIVITY",
+    "HYPERTENSION",
+    "HYPONATRAEMIA",
+    "HYPOTENSION",
+    "INAPPROPRIATE ANTIDIURETIC HORMONE SECRETION",
+    "JAUNDICE",
+    "JAUNDICE CHOLESTATIC",
+    "LARYNGEAL OEDEMA",
+    "LEUKOCYTOSIS",
+    "LEUKOPENIA",
+    "LUPUS-LIKE SYNDROME",
+    "LYMPHADENOPATHY",
+    "MEMORY IMPAIRMENT",
+    "METABOLIC ACIDOSIS",
+    "MYOCARDIAL INFARCTION",
+    "MYOCLONUS",
+    "NAUSEA",
+    "NEURITIS",
+    "NEUROLEPTIC MALIGNANT SYNDROME",
+    "NYSTAGMUS",
+    "OEDEMA",
+    "OLIGURIA",
+    "PANCREATITIS",
+    "PANCYTOPENIA",
+    "PNEUMONIA",
+    "PULMONARY EMBOLISM",
+    "PURPURA",
+    "PYREXIA",
+    "RASH",
+    "RASH ERYTHEMATOUS",
+    "RASH PRURITIC",
+    "RENAL FAILURE",
+    "SKIN REACTION",
+    "SOMNOLENCE",
+    "STATUS EPILEPTICUS",
+    "STEVENS-JOHNSON SYNDROME",
+    "SUICIDAL IDEATION",
+    "SWELLING",
+    "SYNCOPE",
+    "THROMBOCYTOPENIA",
+    "TINNITUS",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "URINARY RETENTION",
+    "URTICARIA",
+    "VISION BLURRED",
+    "VOMITING",
+    "WHITE BLOOD CELL COUNT DECREASED"
+   ]
+  },
+  "CEFIXIME": {
+   "label_id": "068e6edd-a5fe-40d8-8dcf-ac82b78dced4",
+   "terms": [
+    "DIARRHOEA",
+    "PYREXIA",
+    "RASH"
+   ]
+  },
+  "CEFTRIAXONE": {
+   "label_id": "03283208-8616-4117-9d2b-aa8046017a4f",
+   "terms": [
+    "ACUTE GENERALISED EXANTHEMATOUS PUSTULOSIS",
+    "ACUTE KIDNEY INJURY",
+    "AGRANULOCYTOSIS",
+    "ANAEMIA",
+    "ANAPHYLACTIC REACTION",
+    "BLOOD CREATININE INCREASED",
+    "BRONCHOSPASM",
+    "CHILLS",
+    "CHOLESTASIS",
+    "COLITIS",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "ENCEPHALOPATHY",
+    "EOSINOPHILIA",
+    "EPISTAXIS",
+    "ERYTHEMA",
+    "FLUSHING",
+    "HAEMOLYTIC ANAEMIA",
+    "HEADACHE",
+    "HYPERSENSITIVITY",
+    "LETHARGY",
+    "LEUKOCYTOSIS",
+    "LEUKOPENIA",
+    "NAUSEA",
+    "NEUTROPENIA",
+    "OEDEMA",
+    "PALPITATIONS",
+    "PRURITUS",
+    "PYREXIA",
+    "RASH",
+    "SOMNOLENCE",
+    "STATUS EPILEPTICUS",
+    "STEVENS-JOHNSON SYNDROME",
+    "THROMBOCYTOPENIA",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "URTICARIA",
+    "VOMITING"
+   ]
+  },
+  "CETIRIZINE": {
+   "label_id": "05324e41-ee3f-0e4b-e063-6294a90a102c",
+   "terms": [
+    "ACNE",
+    "ACUTE GENERALISED EXANTHEMATOUS PUSTULOSIS",
+    "AGITATION",
+    "ALOPECIA",
+    "AMNESIA",
+    "ANAEMIA",
+    "ANAPHYLACTIC REACTION",
+    "ANGIOEDEMA",
+    "ANXIETY",
+    "ARTHRALGIA",
+    "ARTHRITIS",
+    "ASTHENIA",
+    "BLINDNESS",
+    "BRONCHITIS",
+    "CARDIAC FAILURE",
+    "CONJUNCTIVITIS",
+    "CONSTIPATION",
+    "COORDINATION ABNORMAL",
+    "COUGH",
+    "DECREASED APPETITE",
+    "DEHYDRATION",
+    "DEPRESSION",
+    "DIARRHOEA",
+    "DRY SKIN",
+    "DYSPEPSIA",
+    "DYSPHONIA",
+    "DYSPNOEA",
+    "ECZEMA",
+    "EPISTAXIS",
+    "FATIGUE",
+    "FLUSHING",
+    "HAEMORRHAGE",
+    "HALLUCINATION",
+    "HEADACHE",
+    "HEPATITIS",
+    "HYPERHIDROSIS",
+    "HYPERTENSION",
+    "HYPOTENSION",
+    "INCREASED APPETITE",
+    "INSOMNIA",
+    "IRRITABILITY",
+    "LYMPHADENOPATHY",
+    "MALAISE",
+    "MIGRAINE",
+    "MYALGIA",
+    "NAUSEA",
+    "NERVOUSNESS",
+    "OEDEMA",
+    "OEDEMA PERIPHERAL",
+    "PALPITATIONS",
+    "PNEUMONIA",
+    "PYREXIA",
+    "RASH",
+    "RASH ERYTHEMATOUS",
+    "RECTAL HAEMORRHAGE",
+    "RHINITIS",
+    "SEIZURE",
+    "SINUSITIS",
+    "SOMNOLENCE",
+    "STOMATITIS",
+    "SUICIDAL IDEATION",
+    "SYNCOPE",
+    "TACHYCARDIA",
+    "THIRST",
+    "THROMBOCYTOPENIA",
+    "TINNITUS",
+    "TREMOR",
+    "UPPER RESPIRATORY TRACT INFECTION",
+    "URINARY INCONTINENCE",
+    "URINARY RETENTION",
+    "URINARY TRACT INFECTION",
+    "VERTIGO",
+    "VOMITING",
+    "WEIGHT INCREASED"
+   ]
+  },
   "CITALOPRAM": {
    "label_id": "0109f365-bebd-4810-a56f-4451e10245db",
    "terms": [
@@ -1396,6 +2009,42 @@
     "YAWNING"
    ]
   },
+  "CLOBAZAM": {
+   "label_id": "07e0ae51-cc71-427f-83cb-311b7fcc5993",
+   "terms": [
+    "AGGRESSION",
+    "AGITATION",
+    "ANAEMIA",
+    "ANXIETY",
+    "ATAXIA",
+    "COMA",
+    "CONFUSIONAL STATE",
+    "COUGH",
+    "DELIRIUM",
+    "DEPRESSION",
+    "DROOLING",
+    "DRUG HYPERSENSITIVITY",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "DYSARTHRIA",
+    "EOSINOPHILIA",
+    "FATIGUE",
+    "HEPATIC ENZYME INCREASED",
+    "HYPOTHERMIA",
+    "INSOMNIA",
+    "IRRITABILITY",
+    "PNEUMONIA",
+    "PYREXIA",
+    "RASH",
+    "RESPIRATORY DEPRESSION",
+    "SEDATION",
+    "SOMNOLENCE",
+    "THROMBOCYTOPENIA",
+    "URINARY RETENTION",
+    "URINARY TRACT INFECTION",
+    "VOMITING",
+    "WITHDRAWAL SYNDROME"
+   ]
+  },
   "CLONAZEPAM": {
    "label_id": "00f323c0-e007-40df-ae7f-e6b3c7ba0aa8",
    "terms": [
@@ -1454,6 +2103,228 @@
     "VISION BLURRED",
     "WITHDRAWAL SYNDROME",
     "WOUND"
+   ]
+  },
+  "CLOPIDOGREL": {
+   "label_id": "0078fb3d-3595-4ae1-a059-1d5e81c879cf",
+   "terms": [
+    "ACQUIRED HAEMOPHILIA",
+    "AGEUSIA",
+    "AGRANULOCYTOSIS",
+    "ANAEMIA",
+    "ANGIOEDEMA",
+    "ARTHRALGIA",
+    "ARTHRITIS",
+    "BRONCHOSPASM",
+    "DIARRHOEA",
+    "DRUG HYPERSENSITIVITY",
+    "DRUG LEVEL INCREASED",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "DUODENAL ULCER",
+    "ECZEMA",
+    "EOSINOPHILIA",
+    "EPISTAXIS",
+    "ERYTHEMA",
+    "GASTRIC ULCER",
+    "GASTROINTESTINAL HAEMORRHAGE",
+    "HAEMATOMA",
+    "HAEMATURIA",
+    "HAEMORRHAGE",
+    "HAEMORRHAGE INTRACRANIAL",
+    "HAEMORRHAGIC STROKE",
+    "HALLUCINATION",
+    "HEADACHE",
+    "HYPERSENSITIVITY",
+    "HYPOGLYCAEMIA",
+    "HYPOTENSION",
+    "INSULIN AUTOIMMUNE SYNDROME",
+    "LIVER FUNCTION TEST ABNORMAL",
+    "MYALGIA",
+    "PANCYTOPENIA",
+    "PNEUMONIA",
+    "PRURITUS",
+    "PURPURA",
+    "PYREXIA",
+    "RASH",
+    "RASH ERYTHEMATOUS",
+    "STOMATITIS",
+    "THROMBOCYTOPENIA",
+    "THROMBOTIC THROMBOCYTOPENIC PURPURA",
+    "TRANSFUSION",
+    "ULCER",
+    "URTICARIA"
+   ]
+  },
+  "CLOTRIMAZOLE": {
+   "label_id": "02df90b9-4879-4e73-b03a-0e96f3d099ea",
+   "terms": [
+    "BLISTER",
+    "ERYTHEMA",
+    "SKIN IRRITATION"
+   ]
+  },
+  "COLCHICINE": {
+   "label_id": "0f69b9c6-8c00-45e2-b950-34dc5ae62352",
+   "terms": [
+    "ABDOMINAL DISCOMFORT",
+    "ALOPECIA",
+    "ANAEMIA",
+    "DIARRHOEA",
+    "DISSEMINATED INTRAVASCULAR COAGULATION",
+    "FATIGUE",
+    "HEADACHE",
+    "LEUKOPENIA",
+    "MYALGIA",
+    "MYELOSUPPRESSION",
+    "MYOPATHY",
+    "NAUSEA",
+    "PANCYTOPENIA",
+    "RASH",
+    "RHABDOMYOLYSIS",
+    "THROMBOCYTOPENIA",
+    "VOMITING"
+   ]
+  },
+  "DICLOFENAC": {
+   "label_id": "02e90e33-384f-4e29-b508-2503def22214",
+   "terms": [
+    "ANAEMIA",
+    "ANAPHYLACTIC REACTION",
+    "ASTHENIA",
+    "ASTHMA",
+    "BLOOD PRESSURE INCREASED",
+    "BURNING SENSATION",
+    "CATARACT",
+    "CONSTIPATION",
+    "CONTUSION",
+    "DECREASED APPETITE",
+    "DEHYDRATION",
+    "DEPRESSION",
+    "DERMATITIS CONTACT",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DRUG ERUPTION",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "DRUG-INDUCED LIVER INJURY",
+    "DRY MOUTH",
+    "DRY SKIN",
+    "DYSPEPSIA",
+    "DYSPNOEA",
+    "ECCHYMOSIS",
+    "ECZEMA",
+    "EOSINOPHILIA",
+    "ERYTHEMA",
+    "FACE OEDEMA",
+    "FATIGUE",
+    "FIXED ERUPTION",
+    "FLATULENCE",
+    "FLUID RETENTION",
+    "GASTROENTERITIS",
+    "HAEMORRHAGE",
+    "HEADACHE",
+    "HEPATITIS",
+    "HYPERKALAEMIA",
+    "HYPERSENSITIVITY",
+    "HYPERTENSION",
+    "INFLAMMATION",
+    "JAUNDICE",
+    "LARYNGITIS",
+    "LETHARGY",
+    "LIP SWELLING",
+    "LIVER INJURY",
+    "LYMPHADENOPATHY",
+    "MOUTH ULCERATION",
+    "MYOCARDIAL INFARCTION",
+    "MYOCARDITIS",
+    "MYOSITIS",
+    "NAUSEA",
+    "NECROSIS",
+    "OEDEMA",
+    "OLIGOHYDRAMNIOS",
+    "OSTEOARTHRITIS",
+    "PALPITATIONS",
+    "PHARYNGITIS",
+    "PRURITUS",
+    "PYREXIA",
+    "RASH",
+    "RECTAL HAEMORRHAGE",
+    "RENAL IMPAIRMENT",
+    "SINUSITIS",
+    "SKIN BURNING SENSATION",
+    "SKIN REACTION",
+    "SKIN SWELLING",
+    "SOMNOLENCE",
+    "STEVENS-JOHNSON SYNDROME",
+    "STOMATITIS",
+    "SWELLING",
+    "SWOLLEN TONGUE",
+    "TENDERNESS",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "ULCER",
+    "URINARY TRACT INFECTION",
+    "URTICARIA",
+    "VISION BLURRED",
+    "WOUND"
+   ]
+  },
+  "DIGOXIN": {
+   "label_id": "03612934-62f4-4002-85af-6c66cd172acb",
+   "terms": [
+    "ARRHYTHMIA",
+    "ATRIAL TACHYCARDIA",
+    "BRADYCARDIA",
+    "DECREASED APPETITE",
+    "DIZZINESS",
+    "HALLUCINATION",
+    "HEADACHE",
+    "HYPOKALAEMIA",
+    "NAUSEA",
+    "SINUS BRADYCARDIA",
+    "TACHYCARDIA",
+    "VENTRICULAR FIBRILLATION",
+    "VENTRICULAR TACHYCARDIA",
+    "VOMITING"
+   ]
+  },
+  "DILTIAZEM": {
+   "label_id": "0089fc7a-a7aa-4873-b699-39a1b21616ca",
+   "terms": [
+    "ALOPECIA",
+    "ANGIOEDEMA",
+    "ASTHENIA",
+    "BLOOD PRESSURE DECREASED",
+    "BRADYCARDIA",
+    "CONSTIPATION",
+    "DECREASED APPETITE",
+    "DEPRESSION",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DRY MOUTH",
+    "DYSPEPSIA",
+    "DYSPNOEA",
+    "EPISTAXIS",
+    "ERYTHEMA",
+    "HEADACHE",
+    "HYPERGLYCAEMIA",
+    "HYPOTENSION",
+    "INSOMNIA",
+    "MYOPATHY",
+    "NASAL CONGESTION",
+    "NAUSEA",
+    "NERVOUSNESS",
+    "OEDEMA",
+    "PRURITUS",
+    "RASH",
+    "SOMNOLENCE",
+    "STEVENS-JOHNSON SYNDROME",
+    "SYNCOPE",
+    "THROMBOCYTOPENIA",
+    "TINNITUS",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "TREMOR",
+    "URTICARIA",
+    "VASCULITIS",
+    "VOMITING"
    ]
   },
   "DULOXETINE": {
@@ -1705,6 +2576,51 @@
     "TINNITUS",
     "URTICARIA",
     "VISION BLURRED",
+    "VOMITING"
+   ]
+  },
+  "EPINEPHRINE": {
+   "label_id": "0172280c-f7d6-4613-9dbd-f94d3ae5825a",
+   "terms": [
+    "ANXIETY",
+    "ARRHYTHMIA",
+    "CARDIOMYOPATHY",
+    "CEREBRAL HAEMORRHAGE",
+    "DIZZINESS",
+    "ERYTHEMA",
+    "HAEMORRHAGE",
+    "HEADACHE",
+    "HYPERGLYCAEMIA",
+    "HYPERHIDROSIS",
+    "HYPERTENSION",
+    "HYPOKALAEMIA",
+    "ISCHAEMIA",
+    "LACTIC ACIDOSIS",
+    "MYOCARDIAL INFARCTION",
+    "MYOCARDIAL ISCHAEMIA",
+    "NAUSEA",
+    "NERVOUSNESS",
+    "PALLOR",
+    "PALPITATIONS",
+    "PULMONARY OEDEMA",
+    "SKIN NECROSIS",
+    "TACHYCARDIA",
+    "TREMOR",
+    "VENTRICULAR FIBRILLATION",
+    "VOMITING"
+   ]
+  },
+  "ERYTHROPOIETIN": {
+   "label_id": "0c721ba4-ae19-417f-aae1-221ed1a0866a",
+   "terms": [
+    "DIZZINESS",
+    "HAEMOGLOBIN DECREASED",
+    "HEADACHE",
+    "HYPERTENSION",
+    "MYOCARDIAL INFARCTION",
+    "NAUSEA",
+    "SEIZURE",
+    "TRANSFUSION",
     "VOMITING"
    ]
   },
@@ -2032,6 +2948,50 @@
     "URTICARIA"
    ]
   },
+  "FLUCONAZOLE": {
+   "label_id": "01df20c4-7b94-044e-e063-6394a90a406a",
+   "terms": [
+    "ACUTE GENERALISED EXANTHEMATOUS PUSTULOSIS",
+    "AGRANULOCYTOSIS",
+    "ALOPECIA",
+    "ANAPHYLACTIC REACTION",
+    "ANGIOEDEMA",
+    "ASTHENIA",
+    "CHOLESTASIS",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DRUG ERUPTION",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "ELECTROCARDIOGRAM QT PROLONGED",
+    "EOSINOPHILIA",
+    "FACE OEDEMA",
+    "FATIGUE",
+    "FIXED ERUPTION",
+    "HEADACHE",
+    "HEPATIC ENZYME INCREASED",
+    "HEPATIC FAILURE",
+    "HEPATITIS",
+    "HYPERHIDROSIS",
+    "HYPOKALAEMIA",
+    "INSOMNIA",
+    "LEUKOPENIA",
+    "LIVER FUNCTION TEST ABNORMAL",
+    "MALAISE",
+    "MYALGIA",
+    "NAUSEA",
+    "NEUTROPENIA",
+    "PRURITUS",
+    "PYREXIA",
+    "RASH",
+    "SOMNOLENCE",
+    "STEVENS-JOHNSON SYNDROME",
+    "THROMBOCYTOPENIA",
+    "TORSADE DE POINTES",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "TREMOR",
+    "VOMITING"
+   ]
+  },
   "FLUOXETINE": {
    "label_id": "02283de9-6087-45f7-a9ce-3b082ce860de",
    "terms": [
@@ -2172,6 +3132,70 @@
     "NAUSEA"
    ]
   },
+  "FOSFOMYCIN": {
+   "label_id": "36bca22f-49ea-42ce-926b-035c42eb6038",
+   "terms": [
+    "ANAEMIA",
+    "ASTHENIA",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DYSURIA",
+    "HEADACHE",
+    "JAUNDICE",
+    "NAUSEA",
+    "PRURITUS",
+    "PYREXIA",
+    "RASH",
+    "VOMITING"
+   ]
+  },
+  "FUROSEMIDE": {
+   "label_id": "01a5f094-b473-4e46-9e61-69d5ec6dd766",
+   "terms": [
+    "ACUTE GENERALISED EXANTHEMATOUS PUSTULOSIS",
+    "AGRANULOCYTOSIS",
+    "ANAEMIA",
+    "ANAPHYLACTIC REACTION",
+    "COMA",
+    "CONSTIPATION",
+    "DEAFNESS",
+    "DECREASED APPETITE",
+    "DERMATITIS EXFOLIATIVE",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "EOSINOPHILIA",
+    "ERYTHEMA",
+    "HEADACHE",
+    "HEPATIC ENZYME INCREASED",
+    "HYPERGLYCAEMIA",
+    "HYPERSENSITIVITY",
+    "HYPERURICAEMIA",
+    "HYPOKALAEMIA",
+    "HYPOTENSION",
+    "LEUKOPENIA",
+    "METABOLIC ALKALOSIS",
+    "MUSCLE SPASMS",
+    "NAUSEA",
+    "ORTHOSTATIC HYPOTENSION",
+    "PANCREATITIS",
+    "PEMPHIGOID",
+    "PRURITUS",
+    "PURPURA",
+    "PYREXIA",
+    "RASH",
+    "RENAL IMPAIRMENT",
+    "RESTLESSNESS",
+    "STEVENS-JOHNSON SYNDROME",
+    "THROMBOCYTOPENIA",
+    "TINNITUS",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "URTICARIA",
+    "VASCULITIS",
+    "VERTIGO",
+    "VISION BLURRED",
+    "VOMITING"
+   ]
+  },
   "GLIMEPIRIDE": {
    "label_id": "0003458f-352a-46fa-9d99-230daa76ae29",
    "terms": [
@@ -2200,7 +3224,7 @@
    ]
   },
   "HYDROCHLOROTHIAZIDE": {
-   "label_id": "017bc6a3-5b3d-2381-e063-6394a90abece",
+   "label_id": "01ad3531-5ed9-434c-b7d5-02d72aa82e46",
    "terms": [
     "ALOPECIA",
     "ANAEMIA",
@@ -2240,6 +3264,10 @@
     "VISION BLURRED",
     "VOMITING"
    ]
+  },
+  "HYDROXOCOBALAMIN": {
+   "label_id": "3be23e83-4a7f-3854-e063-6294a90acb7a",
+   "terms": []
   },
   "HYDROXYCHLOROQUINE": {
    "label_id": "04139607-f7c0-4fe1-a210-ffa5af347d56",
@@ -2496,6 +3524,70 @@
     "VOMITING"
    ]
   },
+  "IRON SUCROSE": {
+   "label_id": "3f109bdb-a412-43b2-84c7-9dad05e85a71",
+   "terms": [
+    "ANAPHYLACTIC REACTION",
+    "ANGIOEDEMA",
+    "ARTHRALGIA",
+    "ASTHENIA",
+    "COUGH",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DYSPNOEA",
+    "EXTRAVASATION",
+    "FEELING ABNORMAL",
+    "HEADACHE",
+    "HYPERHIDROSIS",
+    "HYPERSENSITIVITY",
+    "HYPERTENSION",
+    "HYPOTENSION",
+    "IRON OVERLOAD",
+    "JOINT SWELLING",
+    "LOSS OF CONSCIOUSNESS",
+    "MYALGIA",
+    "NAUSEA",
+    "OEDEMA PERIPHERAL",
+    "PAIN IN EXTREMITY",
+    "PRURITUS",
+    "PYREXIA",
+    "SEIZURE",
+    "SWELLING",
+    "THROMBOSIS",
+    "VOMITING"
+   ]
+  },
+  "ITRACONAZOLE": {
+   "label_id": "23126370-8d6a-4027-bd8f-860e2776ba3a",
+   "terms": [
+    "ANAPHYLACTIC REACTION",
+    "ANXIETY",
+    "BRADYCARDIA",
+    "DECREASED APPETITE",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DYSPNOEA",
+    "ELECTROCARDIOGRAM QT PROLONGED",
+    "FATIGUE",
+    "HEADACHE",
+    "HYPERBILIRUBINAEMIA",
+    "HYPERKALAEMIA",
+    "HYPERTENSION",
+    "HYPOKALAEMIA",
+    "LEFT VENTRICULAR FAILURE",
+    "NAUSEA",
+    "NEUTROPENIA",
+    "OEDEMA",
+    "PRURITUS",
+    "PULMONARY OEDEMA",
+    "PYREXIA",
+    "RASH",
+    "RENAL IMPAIRMENT",
+    "THROMBOCYTOPENIA",
+    "TINNITUS",
+    "VOMITING"
+   ]
+  },
   "LABETALOL": {
    "label_id": "04f9dcdf-4023-48ee-9e7d-ca9366d9db72",
    "terms": [
@@ -2564,6 +3656,194 @@
     "VISION BLURRED",
     "VOMITING",
     "WOUND"
+   ]
+  },
+  "LEVETIRACETAM": {
+   "label_id": "01aef7f7-6092-4e39-8451-dc02d8db9254",
+   "terms": [
+    "ABDOMINAL PAIN UPPER",
+    "AFFECT LABILITY",
+    "AGGRESSION",
+    "AGITATION",
+    "AGRANULOCYTOSIS",
+    "ALOPECIA",
+    "AMNESIA",
+    "ANAPHYLACTIC REACTION",
+    "ANGER",
+    "ANGIOEDEMA",
+    "ANXIETY",
+    "APATHY",
+    "ARTHRALGIA",
+    "ASTHENIA",
+    "ATAXIA",
+    "BLOOD PRESSURE INCREASED",
+    "CONFUSIONAL STATE",
+    "CONSTIPATION",
+    "CONTUSION",
+    "COUGH",
+    "DECREASED APPETITE",
+    "DEPRESSED MOOD",
+    "DEPRESSION",
+    "DIARRHOEA",
+    "DIPLOPIA",
+    "DISTURBANCE IN ATTENTION",
+    "DIZZINESS",
+    "DRUG HYPERSENSITIVITY",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "ECZEMA",
+    "EOSINOPHILIA",
+    "FALL",
+    "FATIGUE",
+    "GASTROENTERITIS",
+    "HAEMOGLOBIN DECREASED",
+    "HEAD INJURY",
+    "HEADACHE",
+    "HEPATITIS",
+    "HOSTILITY",
+    "HYPERSENSITIVITY",
+    "HYPERSOMNIA",
+    "HYPOTENSION",
+    "INFLUENZA",
+    "INSOMNIA",
+    "IRRITABILITY",
+    "LETHARGY",
+    "LYMPHADENOPATHY",
+    "MEMORY IMPAIRMENT",
+    "MOOD ALTERED",
+    "MOOD SWINGS",
+    "MYALGIA",
+    "MYOCLONIC EPILEPSY",
+    "NASOPHARYNGITIS",
+    "NERVOUSNESS",
+    "NEUTROPHIL COUNT DECREASED",
+    "PANCYTOPENIA",
+    "PARANOIA",
+    "PSYCHIATRIC SYMPTOM",
+    "PSYCHOTIC SYMPTOM",
+    "PYREXIA",
+    "RASH",
+    "RESPIRATORY DISTRESS",
+    "RHINITIS",
+    "SEDATION",
+    "SINUSITIS",
+    "SKIN REACTION",
+    "SOMNOLENCE",
+    "STEVENS-JOHNSON SYNDROME",
+    "SUICIDAL IDEATION",
+    "SWELLING",
+    "SWELLING FACE",
+    "THROMBOCYTOPENIA",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "URTICARIA",
+    "VERTIGO",
+    "VIRAL INFECTION",
+    "VISION BLURRED",
+    "VOMITING"
+   ]
+  },
+  "LEVOFLOXACIN": {
+   "label_id": "05d179f5-b200-8597-e063-6394a90a10cc",
+   "terms": [
+    "ABNORMAL DREAMS",
+    "ACUTE GENERALISED EXANTHEMATOUS PUSTULOSIS",
+    "ACUTE HEPATIC FAILURE",
+    "ACUTE KIDNEY INJURY",
+    "AGEUSIA",
+    "AGITATION",
+    "AGRANULOCYTOSIS",
+    "ANAEMIA",
+    "ANAPHYLACTIC REACTION",
+    "ANAPHYLACTIC SHOCK",
+    "ANOSMIA",
+    "ANXIETY",
+    "AORTIC ANEURYSM",
+    "AORTIC DISSECTION",
+    "ARRHYTHMIA",
+    "ARTHRALGIA",
+    "ARTHRITIS",
+    "BLISTER",
+    "BRONCHITIS",
+    "BRONCHITIS CHRONIC",
+    "CARDIAC ARREST",
+    "CATARACT",
+    "CLOSTRIDIUM DIFFICILE COLITIS",
+    "COMA",
+    "COMPLETED SUICIDE",
+    "CONSTIPATION",
+    "DECREASED APPETITE",
+    "DELIRIUM",
+    "DEPRESSION",
+    "DIARRHOEA",
+    "DIPLOPIA",
+    "DISORIENTATION",
+    "DIZZINESS",
+    "DRUG ERUPTION",
+    "DYSGEUSIA",
+    "DYSPEPSIA",
+    "DYSPHONIA",
+    "DYSPNOEA",
+    "ELECTROCARDIOGRAM QT PROLONGED",
+    "ENCEPHALOPATHY",
+    "EOSINOPHILIA",
+    "ERYTHEMA",
+    "FIXED ERUPTION",
+    "HALLUCINATION",
+    "HEADACHE",
+    "HEPATITIS",
+    "HEPATITIS ACUTE",
+    "HYPERGLYCAEMIA",
+    "HYPERKALAEMIA",
+    "HYPERSENSITIVITY",
+    "HYPOGLYCAEMIA",
+    "INFLAMMATION",
+    "INSOMNIA",
+    "INTRACRANIAL PRESSURE INCREASED",
+    "LEUKOPENIA",
+    "MEMORY IMPAIRMENT",
+    "MYALGIA",
+    "MYASTHENIA GRAVIS",
+    "NAUSEA",
+    "NEPHRITIS",
+    "NERVOUSNESS",
+    "NEUROPATHY PERIPHERAL",
+    "NIGHTMARE",
+    "OEDEMA",
+    "PALPITATIONS",
+    "PANCYTOPENIA",
+    "PARANOIA",
+    "PHOTOSENSITIVITY REACTION",
+    "PNEUMONITIS",
+    "POLYNEUROPATHY",
+    "PRURITUS",
+    "PURPURA",
+    "PYREXIA",
+    "RASH",
+    "RENAL FAILURE",
+    "RESTLESSNESS",
+    "RHABDOMYOLYSIS",
+    "RHEUMATOID ARTHRITIS",
+    "SEIZURE",
+    "SKIN REACTION",
+    "SOMNOLENCE",
+    "STEVENS-JOHNSON SYNDROME",
+    "STOMATITIS",
+    "SUICIDAL IDEATION",
+    "SUICIDE ATTEMPT",
+    "SWELLING",
+    "SYNCOPE",
+    "TACHYCARDIA",
+    "TENDON RUPTURE",
+    "THROMBOCYTOPENIA",
+    "TINNITUS",
+    "TORSADE DE POINTES",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "TREMOR",
+    "URTICARIA",
+    "VASCULITIS",
+    "VENTRICULAR TACHYCARDIA",
+    "VERTIGO",
+    "VISION BLURRED",
+    "VOMITING"
    ]
   },
   "LEVOTHYROXINE": {
@@ -2987,6 +4267,59 @@
     "VOMITING"
    ]
   },
+  "NITROFURANTOIN": {
+   "label_id": "04af8b73-7e15-7da8-e063-6294a90af284",
+   "terms": [
+    "ALOPECIA",
+    "ANAPHYLACTIC REACTION",
+    "ANGIOEDEMA",
+    "ARTHRALGIA",
+    "ASTHENIA",
+    "CHILLS",
+    "CONSTIPATION",
+    "COUGH",
+    "CYANOSIS",
+    "DEPRESSION",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DYSPEPSIA",
+    "DYSPNOEA",
+    "ERYTHEMA",
+    "HAEMOLYSIS",
+    "HAEMOLYTIC ANAEMIA",
+    "HEADACHE",
+    "HYPERSENSITIVITY",
+    "HYPERTENSION",
+    "JAUNDICE",
+    "LIVER INJURY",
+    "MALAISE",
+    "MYALGIA",
+    "NAUSEA",
+    "NEUROPATHY PERIPHERAL",
+    "PNEUMONITIS",
+    "PRURITUS",
+    "PULMONARY FIBROSIS",
+    "PYREXIA",
+    "SOMNOLENCE",
+    "THROMBOCYTOPENIA",
+    "URTICARIA"
+   ]
+  },
+  "NITROGLYCERIN": {
+   "label_id": "041f127e-5166-4484-bc1a-0a373d1187ae",
+   "terms": [
+    "BRADYCARDIA",
+    "DIZZINESS",
+    "HEADACHE",
+    "HYPERSENSITIVITY",
+    "HYPOTENSION",
+    "NAUSEA",
+    "PALPITATIONS",
+    "RASH",
+    "SYNCOPE",
+    "VOMITING"
+   ]
+  },
   "OMEPRAZOLE": {
    "label_id": "0344268f-d8e6-48d5-b1e1-f750ed1d8a52",
    "terms": [
@@ -3112,7 +4445,6 @@
     "OSTEOPOROSIS",
     "PANCYTOPENIA",
     "POLYP",
-    "PYREXIA",
     "RASH",
     "RHABDOMYOLYSIS",
     "SOMNOLENCE",
@@ -3226,6 +4558,50 @@
     "WITHDRAWAL SYNDROME"
    ]
   },
+  "PHENOBARBITAL": {
+   "label_id": "057992c1-29a0-4229-9c30-d787cb632eac",
+   "terms": [
+    "HYPOTENSION",
+    "INSOMNIA",
+    "SOMNOLENCE"
+   ]
+  },
+  "PHENYTOIN": {
+   "label_id": "035a8d4e-2063-4240-83cb-d7eebcabe301",
+   "terms": [
+    "ANAEMIA",
+    "ANGIOEDEMA",
+    "ATAXIA",
+    "BRADYCARDIA",
+    "CARDIAC ARREST",
+    "CEREBELLAR ATROPHY",
+    "CHOREA",
+    "CONSTIPATION",
+    "DELIRIUM",
+    "DEPRESSION",
+    "DIZZINESS",
+    "DRUG HYPERSENSITIVITY",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "DYSKINESIA",
+    "DYSTONIA",
+    "ENCEPHALOPATHY",
+    "HYPERGLYCAEMIA",
+    "HYPERSENSITIVITY",
+    "LEUKOCYTOSIS",
+    "NAUSEA",
+    "NYSTAGMUS",
+    "PYREXIA",
+    "RASH",
+    "SOMNOLENCE",
+    "STEVENS-JOHNSON SYNDROME",
+    "SUICIDAL IDEATION",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "TREMOR",
+    "URTICARIA",
+    "VERTIGO",
+    "VOMITING"
+   ]
+  },
   "PRAVASTATIN": {
    "label_id": "01beb7e2-ba01-4f2f-8554-4a8ec0941c9f",
    "terms": [
@@ -3272,6 +4648,28 @@
     "WEIGHT INCREASED"
    ]
   },
+  "PREDNISOLONE": {
+   "label_id": "00a5aa88-e361-4ea7-8922-530c738b726e",
+   "terms": [
+    "CATARACT",
+    "CATARACT SUBCAPSULAR",
+    "CONJUNCTIVITIS",
+    "DYSGEUSIA",
+    "EYE INFECTION",
+    "FUNGAL INFECTION",
+    "GLAUCOMA",
+    "HEADACHE",
+    "HERPES SIMPLEX",
+    "PRURITUS",
+    "RASH",
+    "ULCER",
+    "URTICARIA",
+    "UVEITIS",
+    "VIRAL INFECTION",
+    "VISION BLURRED",
+    "WOUND"
+   ]
+  },
   "PREDNISONE": {
    "label_id": "0060b86b-0b79-4c54-a7be-97683a933a05",
    "terms": [
@@ -3292,6 +4690,13 @@
     "OSTEOPOROSIS",
     "VARICELLA",
     "VIRAL INFECTION"
+   ]
+  },
+  "PRIMAQUINE": {
+   "label_id": "09531382-2e06-4164-a7e1-169a1488788a",
+   "terms": [
+    "HAEMOGLOBIN DECREASED",
+    "METHAEMOGLOBINAEMIA"
    ]
   },
   "PROPRANOLOL": {
@@ -3325,6 +4730,12 @@
     "THROMBOSIS",
     "URTICARIA",
     "VOMITING"
+   ]
+  },
+  "QUININE": {
+   "label_id": "1f32f05c-a215-40be-b951-e41a7b54a8a0",
+   "terms": [
+    "CINCHONISM"
    ]
   },
   "RABEPRAZOLE": {
@@ -3694,6 +5105,40 @@
     "VOMITING"
    ]
   },
+  "SPIRONOLACTONE": {
+   "label_id": "0347c155-4164-46bb-a554-2d5b96489b6f",
+   "terms": [
+    "AGRANULOCYTOSIS",
+    "ALOPECIA",
+    "AMENORRHOEA",
+    "DEHYDRATION",
+    "DIARRHOEA",
+    "DIZZINESS",
+    "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+    "EOSINOPHILIA",
+    "GOUT",
+    "HEADACHE",
+    "HYPERGLYCAEMIA",
+    "HYPERKALAEMIA",
+    "HYPERSENSITIVITY",
+    "HYPOCALCAEMIA",
+    "HYPOMAGNESAEMIA",
+    "HYPONATRAEMIA",
+    "HYPOTENSION",
+    "HYPOVOLAEMIA",
+    "LETHARGY",
+    "LOSS OF LIBIDO",
+    "NAUSEA",
+    "PYREXIA",
+    "RASH",
+    "RENAL FAILURE",
+    "RENAL IMPAIRMENT",
+    "SOMNOLENCE",
+    "THROMBOCYTOPENIA",
+    "URTICARIA",
+    "VOMITING"
+   ]
+  },
   "SULFASALAZINE": {
    "label_id": "029716bd-ee1a-484c-bf1f-ec8d02d5281b",
    "terms": [
@@ -3811,6 +5256,54 @@
     "URTICARIA",
     "VERTIGO",
     "VOMITING"
+   ]
+  },
+  "TERBINAFINE": {
+   "label_id": "085e0809-6b7f-447e-976e-8276c29daad6",
+   "terms": [
+    "ABDOMINAL PAIN UPPER",
+    "ACUTE GENERALISED EXANTHEMATOUS PUSTULOSIS",
+    "AGRANULOCYTOSIS",
+    "ALOPECIA",
+    "ANAPHYLACTIC REACTION",
+    "ANGIOEDEMA",
+    "ANXIETY",
+    "ARTHRALGIA",
+    "CHOLESTASIS",
+    "DECREASED APPETITE",
+    "DERMATITIS",
+    "DERMATITIS BULLOUS",
+    "DIARRHOEA",
+    "DYSPEPSIA",
+    "ERYTHEMA",
+    "EXFOLIATIVE RASH",
+    "FATIGUE",
+    "HEADACHE",
+    "HYPERSENSITIVITY",
+    "JAUNDICE",
+    "LIVER INJURY",
+    "MALAISE",
+    "MYALGIA",
+    "NAUSEA",
+    "NEUTROPENIA",
+    "PANCYTOPENIA",
+    "PERICARDITIS",
+    "PHOTOSENSITIVITY REACTION",
+    "PRURITUS",
+    "PURPURA",
+    "PYREXIA",
+    "RASH",
+    "RHABDOMYOLYSIS",
+    "STEVENS-JOHNSON SYNDROME",
+    "SYSTEMIC LUPUS ERYTHEMATOSUS",
+    "THROMBOCYTOPENIA",
+    "THROMBOTIC THROMBOCYTOPENIC PURPURA",
+    "TINNITUS",
+    "TOXIC EPIDERMAL NECROLYSIS",
+    "URTICARIA",
+    "VERTIGO",
+    "VOMITING",
+    "WEIGHT DECREASED"
    ]
   },
   "TIOTROPIUM": {

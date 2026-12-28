@@ -48,6 +48,14 @@ CONDITIONS = [
     ("rheumatoid-arthritis", "Rheumatoid arthritis", ["ra"], ["M05", "M06"], r"rheumatoid arthritis"),
 ]
 
+# Words on the label for the other diseases in india_drug_use.json
+INDIA_WORDS = {
+    "heart-disease": r"myocardial infarction|coronary|angina", "heart-failure": r"heart failure|edema", "copd": r"COPD|chronic obstructive|bronchospasm",
+    "allergies": r"allerg|rhinitis|urticaria|anaphyla", "tuberculosis": r"tuberculosis", "malaria": r"malaria", "typhoid": r"typhoid|salmonella typhi",
+    "urinary-infection": r"urinary tract", "skin-fungal-infection": r"tinea|onychomycosis|dermatophyt", "epilepsy": r"seizure|epilep",
+    "fever-and-pain": r"\bpain|fever", "osteoarthritis": r"osteoarthritis", "gout": r"\bgout", "anaemia": r"an[ae]?emi", "chronic-kidney-disease": r"kidney disease|nephropathy|renal",
+}
+
 
 def fetch(url: str, path: Path, params=None) -> bool:
     """Downloads once. Returns False when the source says there is no such record."""
@@ -108,13 +116,15 @@ def labels_for(parts) -> list:
     if not fetch("https://api.fda.gov/drug/label.json", path, {"search": query, "limit": 6 if len(parts) == 1 else 3}):
         path.write_text('{"results": []}', encoding="utf-8")   # remembered, so later runs do not ask again
     found = json.loads(path.read_text(encoding="utf-8")).get("results", [])
-    return [r for r in found if len(re.split(r"\bAND\b|,(?! *\w* *COATED)", (r["openfda"].get("generic_name") or [""])[0].upper())) == len(parts)]
+    return [r for r in found if len(re.split(r"\bAND\b|-(?![A-Z]{4}\b)|,(?! *\w* *COATED)", (r["openfda"].get("generic_name") or [""])[0].upper())) == len(parts)]
 
 
 def leaflet(parts, words, labels) -> dict:
     """Links the leaflet that lists this use: one ingredient can have several (Ozempic and Wegovy, for example)."""
     found = labels_for(parts)
-    listing = [r for r in found if re.search(words, " ".join(r.get("indications_and_usage", [])), re.I)]
+    # Blood pressure labels share a sentence about what other drugs are approved for; it says nothing about this one
+    uses = [re.sub(r"[^.]*additional approved indications[^)]*\)", "", " ".join(r.get("indications_and_usage", []))) for r in found]
+    listing = [r for r, text in zip(found, uses) if re.search(words, text, re.I)]
     if found and len(parts) == 1:
         labels[parts[0]] = found
     return {"on_label": bool(listing) if found else None, "label_id": (listing or found)[0]["set_id"] if found else None}
@@ -129,7 +139,7 @@ def main() -> None:
             drug.update(leaflet(drug["parts"], words, labels))
         conditions.append({"id": cid, "name": name, "also": also, **ranked})
         print(name, [("+".join(d["parts"]), d["share"], d["on_label"]) for d in ranked["drugs"]])
-    words_for = {cid: words for cid, _, _, _, words in CONDITIONS}
+    words_for = INDIA_WORDS | {cid: words for cid, _, _, _, words in CONDITIONS}
     india = {c["id"]: {"+".join(d["parts"]): leaflet(sorted(d["parts"]), words_for[c["id"]], labels) for d in c["drugs"]}
              for c in json.loads(INDIA.read_text(encoding="utf-8"))["conditions"]}
     effects = {}

@@ -8,10 +8,12 @@
   {
    "id": "high-blood-pressure",
    "name": "High blood pressure",
+   "group": "Heart and blood pressure",
    "also": [
     "hypertension",
     "bp"
    ],
+   "caution": null,
    "drugs": [
     {
      "parts": [
@@ -22,7 +24,8 @@
      "share_of": null,
      "finding": "Most prescribed on its own",
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -34,7 +37,8 @@
      "share_of": null,
      "finding": "Most prescribed combination",
      "essential": false,
-     "note": "Both drugs are on the essential medicines list separately."
+     "note": "Both drugs are on the essential medicines list separately.",
+     "basis": "study"
     },
     {
      "parts": [
@@ -45,7 +49,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -56,7 +61,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -67,7 +73,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -78,7 +85,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -89,7 +97,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     }
    ],
    "studies": [
@@ -101,90 +110,14 @@
    ]
   },
   {
-   "id": "type-2-diabetes",
-   "name": "Type 2 diabetes",
-   "also": [
-    "diabetes",
-    "high blood sugar",
-    "sugar"
-   ],
-   "drugs": [
-    {
-     "parts": [
-      "METFORMIN"
-     ],
-     "brand": "Glycomet",
-     "share": 95,
-     "share_of": "of prescriptions at one hospital",
-     "finding": null,
-     "essential": true,
-     "note": null
-    },
-    {
-     "parts": [
-      "GLIMEPIRIDE"
-     ],
-     "brand": "Amaryl",
-     "share": null,
-     "share_of": null,
-     "finding": "Most often added to metformin",
-     "essential": true,
-     "note": null
-    },
-    {
-     "parts": [
-      "TENELIGLIPTIN"
-     ],
-     "brand": "Ziten",
-     "share": null,
-     "share_of": null,
-     "finding": "Most prescribed drug of its type (gliptins)",
-     "essential": true,
-     "note": null
-    },
-    {
-     "parts": [
-      "INSULIN GLARGINE"
-     ],
-     "brand": "Lantus",
-     "share": null,
-     "share_of": null,
-     "finding": null,
-     "essential": true,
-     "note": null
-    },
-    {
-     "parts": [
-      "INSULIN HUMAN"
-     ],
-     "brand": null,
-     "share": null,
-     "share_of": null,
-     "finding": null,
-     "essential": true,
-     "note": null
-    }
-   ],
-   "studies": [
-    {
-     "text": "336 prescriptions at the diabetes clinic of AIIMS Bhopal, published in 2021.",
-     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8142908/",
-     "limits": "One hospital, so other places may differ."
-    },
-    {
-     "text": "LANDMARC, 6,236 people across India, published in 2021: 93% took a drug from metformin's group and 76% one from glimepiride's group.",
-     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8279635/",
-     "limits": "Everyone in it already took at least two diabetes drugs. Paid for by Sanofi, which makes diabetes medicines."
-    }
-   ]
-  },
-  {
    "id": "high-cholesterol",
    "name": "High cholesterol",
+   "group": "Heart and blood pressure",
    "also": [
     "cholesterol",
     "hyperlipidemia"
    ],
+   "caution": null,
    "drugs": [
     {
      "parts": [
@@ -195,7 +128,8 @@
      "share_of": "of statin prescriptions",
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -206,7 +140,8 @@
      "share_of": "of statin prescriptions",
      "finding": null,
      "essential": false,
-     "note": null
+     "note": null,
+     "basis": "study"
     }
    ],
    "studies": [
@@ -218,11 +153,207 @@
    ]
   },
   {
+   "id": "heart-disease",
+   "name": "Heart disease",
+   "group": "Heart and blood pressure",
+   "also": [
+    "heart attack",
+    "angina",
+    "coronary artery disease"
+   ],
+   "caution": "Sudden chest pain or trouble breathing is an emergency. Call 112 or 108.",
+   "drugs": [
+    {
+     "parts": [
+      "ASPIRIN"
+     ],
+     "brand": "Ecosprin",
+     "share": null,
+     "share_of": null,
+     "finding": "Drugs that stop blood clots, like this one, were prescribed to 98%",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "CLOPIDOGREL"
+     ],
+     "brand": "Clopilet",
+     "share": null,
+     "share_of": null,
+     "finding": "79% were prescribed two clot-stopping drugs together, often this with aspirin",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "ATORVASTATIN"
+     ],
+     "brand": "Atorva",
+     "share": null,
+     "share_of": null,
+     "finding": "Statins, like this one, were prescribed to 95%",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "METOPROLOL"
+     ],
+     "brand": "Metolar",
+     "share": null,
+     "share_of": null,
+     "finding": "Beta blockers, like this one, were prescribed to 69%",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "RAMIPRIL"
+     ],
+     "brand": "Cardace",
+     "share": null,
+     "share_of": null,
+     "finding": "Drugs of this kind (ACE inhibitors and ARBs) were prescribed to 69%",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "ISOSORBIDE DINITRATE"
+     ],
+     "brand": "Sorbitrate",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "NITROGLYCERIN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "DILTIAZEM"
+     ],
+     "brand": "Dilzem",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": [
+    {
+     "text": "803 patients leaving 14 Indian hospitals after a heart attack or similar emergency, in 2011 and 2012. Published in 2016.",
+     "url": "https://doi.org/10.1016/S2213-8587(15)00480-5",
+     "limits": "It reports types of drug, not single drugs; the examples are ours. The patients were in a trial, so their care may have been better than usual."
+    }
+   ]
+  },
+  {
+   "id": "heart-failure",
+   "name": "Heart failure",
+   "group": "Heart and blood pressure",
+   "also": [
+    "weak heart"
+   ],
+   "caution": null,
+   "drugs": [
+    {
+     "parts": [
+      "METOPROLOL"
+     ],
+     "brand": "Metolar",
+     "share": null,
+     "share_of": null,
+     "finding": "Beta blockers, like this one, were recorded for 35%",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "RAMIPRIL"
+     ],
+     "brand": "Cardace",
+     "share": null,
+     "share_of": null,
+     "finding": "Drugs of this kind (ACE inhibitors and ARBs) were recorded for 34%",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "SPIRONOLACTONE"
+     ],
+     "brand": "Aldactone",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "FUROSEMIDE"
+     ],
+     "brand": "Lasix",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "DIGOXIN"
+     ],
+     "brand": "Lanoxin",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": [
+    {
+     "text": "15,870 outpatients with a weak heart pump at 10 Indian centres, 2008 to 2014. Published in 2016.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5723422/",
+     "limits": "It reports types of drug, not single drugs; the examples are ours. It counts what was written down, so real use may be higher, and newer drugs were not yet in use."
+    }
+   ]
+  },
+  {
    "id": "asthma",
    "name": "Asthma",
+   "group": "Lungs and allergies",
    "also": [
     "breathing trouble"
    ],
+   "caution": null,
    "drugs": [
     {
      "parts": [
@@ -234,7 +365,8 @@
      "share_of": null,
      "finding": "A type of inhaler that 93% were prescribed",
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -245,7 +377,8 @@
      "share_of": null,
      "finding": "A type of inhaler that 49% were prescribed",
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -256,7 +389,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -267,7 +401,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -278,7 +413,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -289,7 +425,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     }
    ],
    "studies": [
@@ -301,9 +438,536 @@
    ]
   },
   {
+   "id": "copd",
+   "name": "COPD (long-term lung disease)",
+   "group": "Lungs and allergies",
+   "also": [
+    "chronic bronchitis",
+    "emphysema",
+    "smoker's lung"
+   ],
+   "caution": null,
+   "drugs": [
+    {
+     "parts": [
+      "ALBUTEROL"
+     ],
+     "brand": "Asthalin",
+     "share": null,
+     "share_of": null,
+     "finding": "Most used quick-relief drug during a flare-up",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "IPRATROPIUM"
+     ],
+     "brand": "Ipravent",
+     "share": null,
+     "share_of": null,
+     "finding": "Most used drug of its type during a flare-up",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "BUDESONIDE"
+     ],
+     "brand": "Budecort",
+     "share": 25,
+     "share_of": "of patients in hospital with a flare-up",
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "TIOTROPIUM"
+     ],
+     "brand": "Tiova",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "BUDESONIDE",
+      "FORMOTEROL"
+     ],
+     "brand": "Foracort",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": [
+    {
+     "text": "120 patients in one government hospital in Kerala in 2008. Published in 2014. All of them also got a theophylline-type drug.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4209682/",
+     "limits": "One hospital, a long time ago, and only sudden flare-ups. Everyday treatment is different."
+    }
+   ]
+  },
+  {
+   "id": "allergies",
+   "name": "Allergies",
+   "group": "Lungs and allergies",
+   "also": [
+    "hay fever",
+    "allergic rhinitis",
+    "hives",
+    "urticaria",
+    "sneezing"
+   ],
+   "caution": "Swelling of the face or throat, or trouble breathing, is an emergency. Call 112 or 108.",
+   "drugs": [
+    {
+     "parts": [
+      "CETIRIZINE"
+     ],
+     "brand": "Cetzine",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "PHENIRAMINE"
+     ],
+     "brand": "Avil",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": "It can make you sleepy, so do not drive after taking it.",
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "PREDNISOLONE"
+     ],
+     "brand": "Wysolone",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": "A steroid, for short use under a doctor.",
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "EPINEPHRINE"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": "An emergency injection for a severe allergic reaction.",
+     "basis": "listed"
+    }
+   ],
+   "studies": []
+  },
+  {
+   "id": "tuberculosis",
+   "name": "Tuberculosis (TB)",
+   "group": "Infections",
+   "also": [
+    "tb"
+   ],
+   "caution": "TB is treated with set combinations, and stopping early can make it come back in a form that is harder to cure. The national programme gives treatment free.",
+   "drugs": [
+    {
+     "parts": [
+      "ETHAMBUTOL",
+      "ISONIAZID",
+      "PYRAZINAMIDE",
+      "RIFAMPIN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": "First 2 months: all four, every day",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "ETHAMBUTOL",
+      "ISONIAZID",
+      "RIFAMPIN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": "Next 4 months: these three, every day",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    }
+   ],
+   "studies": [
+    {
+     "text": "National TB Elimination Programme treatment guide, published by ICMR in 2022.",
+     "url": "https://icmr.gov.in/icmrobject/uploads/STWs/1725964686_2_ntep_18032022.pdf",
+     "limits": "For TB that ordinary TB drugs can treat. Drug-resistant TB needs different drugs."
+    }
+   ]
+  },
+  {
+   "id": "malaria",
+   "name": "Malaria",
+   "group": "Infections",
+   "also": [],
+   "caution": "Malaria can become dangerous within a day or two. Get a blood test and see a doctor quickly.",
+   "drugs": [
+    {
+     "parts": [
+      "CHLOROQUINE"
+     ],
+     "brand": "Lariago",
+     "share": null,
+     "share_of": null,
+     "finding": "Vivax malaria: for 3 days",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "PRIMAQUINE"
+     ],
+     "brand": "Malirid",
+     "share": null,
+     "share_of": null,
+     "finding": "Vivax malaria: for 14 days, to stop it coming back",
+     "essential": true,
+     "note": "Not for pregnant women, babies or people with G6PD deficiency.",
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "ARTESUNATE",
+      "PYRIMETHAMINE",
+      "SULFADOXINE"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": "Falciparum malaria in most states, with one dose of primaquine",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "ARTEMETHER",
+      "LUMEFANTRINE"
+     ],
+     "brand": "Lumerax",
+     "share": null,
+     "share_of": null,
+     "finding": "Falciparum malaria in the North-Eastern states",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "QUININE"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": [
+    {
+     "text": "National Drug Policy on Malaria, 2013.",
+     "url": "https://ncvbdc.mohfw.gov.in/WriteReadData/l892s/National-Drug-Policy-2013.pdf",
+     "limits": "This is the newest national policy we could open. Check with a doctor whether it has changed."
+    }
+   ]
+  },
+  {
+   "id": "typhoid",
+   "name": "Typhoid",
+   "group": "Infections",
+   "also": [
+    "enteric fever"
+   ],
+   "caution": "Antibiotics need a prescription. The wrong one, or stopping early, can make the infection harder to treat.",
+   "drugs": [
+    {
+     "parts": [
+      "CEFIXIME",
+      "OFLOXACIN"
+     ],
+     "brand": "Zifi O",
+     "share": null,
+     "share_of": null,
+     "finding": "Most prescribed, except in the south",
+     "essential": false,
+     "note": "In 2019 ICMR warned that ofloxacin's group often no longer works against typhoid.",
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "CEFIXIME"
+     ],
+     "brand": "Zifi",
+     "share": null,
+     "share_of": null,
+     "finding": "Most prescribed in the south",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "AZITHROMYCIN"
+     ],
+     "brand": "Azithral",
+     "share": null,
+     "share_of": null,
+     "finding": "A first choice in tablet form",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "SULFAMETHOXAZOLE",
+      "TRIMETHOPRIM"
+     ],
+     "brand": "Septran",
+     "share": null,
+     "share_of": null,
+     "finding": "A first choice in tablet form",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "CEFTRIAXONE"
+     ],
+     "brand": "Monocef",
+     "share": null,
+     "share_of": null,
+     "finding": "First choice as an injection",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    }
+   ],
+   "studies": [
+    {
+     "text": "Private-sector prescriptions from a panel of 4,600 Indian doctors, 2013 to 2015. Published in 2022.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9577907/",
+     "limits": "About ten years old, and private doctors only."
+    },
+    {
+     "text": "ICMR Treatment Guidelines for Antimicrobial Use, 2019.",
+     "url": "https://www.icmr.gov.in/icmrobject/custom_data/pdf/resource-guidelines/Treatment_Guidelines_2019_Final.pdf",
+     "limits": "Newer guidelines may differ, because germs keep changing."
+    }
+   ]
+  },
+  {
+   "id": "urinary-infection",
+   "name": "Urinary infection",
+   "group": "Infections",
+   "also": [
+    "uti",
+    "urine infection",
+    "cystitis",
+    "burning urine"
+   ],
+   "caution": "Antibiotics need a prescription. The wrong one, or stopping early, can make the infection harder to treat.",
+   "drugs": [
+    {
+     "parts": [
+      "NITROFURANTOIN"
+     ],
+     "brand": "Niftran",
+     "share": null,
+     "share_of": null,
+     "finding": "A choice for simple bladder infections",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "SULFAMETHOXAZOLE",
+      "TRIMETHOPRIM"
+     ],
+     "brand": "Septran",
+     "share": null,
+     "share_of": null,
+     "finding": "A choice for simple bladder infections",
+     "essential": true,
+     "note": null,
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "FOSFOMYCIN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": "A choice for simple bladder infections: one dose",
+     "essential": false,
+     "note": null,
+     "basis": "guideline"
+    },
+    {
+     "parts": [
+      "LEVOFLOXACIN"
+     ],
+     "brand": "Levoflox",
+     "share": null,
+     "share_of": null,
+     "finding": "Another choice for simple bladder infections",
+     "essential": false,
+     "note": null,
+     "basis": "guideline"
+    }
+   ],
+   "studies": [
+    {
+     "text": "Standard Treatment Workflow for urinary infections, Government of India, July 2026.",
+     "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1784807340_uti.pdf",
+     "limits": "For simple bladder infections. Fever, back pain or pregnancy needs a doctor."
+    },
+    {
+     "text": "67 patients given antibiotics at one hospital, published in 2020: levofloxacin was prescribed most, then nitrofurantoin.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7586631/",
+     "limits": "A very small group."
+    }
+   ]
+  },
+  {
+   "id": "skin-fungal-infection",
+   "name": "Skin fungal infection",
+   "group": "Infections",
+   "also": [
+    "ringworm",
+    "tinea",
+    "daad",
+    "fungal infection",
+    "jock itch"
+   ],
+   "caution": "Creams that mix a steroid with an antifungal can make ringworm worse. Ask a doctor or pharmacist before using one.",
+   "drugs": [
+    {
+     "parts": [
+      "ITRACONAZOLE"
+     ],
+     "brand": "Canditral",
+     "share": 79,
+     "share_of": "of skin doctors prescribe it",
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "LULICONAZOLE"
+     ],
+     "brand": null,
+     "share": 65,
+     "share_of": "of skin doctors prescribe it (cream)",
+     "finding": null,
+     "essential": false,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "TERBINAFINE"
+     ],
+     "brand": "Terbicip",
+     "share": 61,
+     "share_of": "of skin doctors prescribe it",
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "CLOTRIMAZOLE"
+     ],
+     "brand": "Candid",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "FLUCONAZOLE"
+     ],
+     "brand": "Forcan",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "GRISEOFULVIN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": [
+    {
+     "text": "Survey of 459 skin doctors in India in 2021, published in 2023.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10231727/",
+     "limits": "It shows what doctors said they prescribe, not a count of prescriptions. Only 459 of about 2,000 answered."
+    }
+   ]
+  },
+  {
    "id": "depression",
    "name": "Depression",
+   "group": "Mind and nerves",
    "also": [],
+   "caution": null,
    "drugs": [
     {
      "parts": [
@@ -314,7 +978,8 @@
      "share_of": "of prescriptions",
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -325,7 +990,8 @@
      "share_of": "of prescriptions",
      "finding": null,
      "essential": false,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -336,7 +1002,8 @@
      "share_of": "of prescriptions",
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -347,7 +1014,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     }
    ],
    "studies": [
@@ -361,10 +1029,12 @@
   {
    "id": "anxiety",
    "name": "Anxiety",
+   "group": "Mind and nerves",
    "also": [
     "anxiety disorder",
     "panic"
    ],
+   "caution": null,
    "drugs": [
     {
      "parts": [
@@ -375,7 +1045,8 @@
      "share_of": null,
      "finding": "Most prescribed antidepressant for anxiety",
      "essential": false,
-     "note": "It is on the essential medicines list for depression."
+     "note": "It is on the essential medicines list for depression.",
+     "basis": "study"
     },
     {
      "parts": [
@@ -386,7 +1057,8 @@
      "share_of": null,
      "finding": "Second most prescribed antidepressant for anxiety",
      "essential": false,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -397,7 +1069,8 @@
      "share_of": null,
      "finding": "Prescribed to about half of people with anxiety",
      "essential": true,
-     "note": "It can cause dependence, so it needs a doctor's supervision."
+     "note": "It can cause dependence, so it needs a doctor's supervision.",
+     "basis": "study"
     }
    ],
    "studies": [
@@ -416,7 +1089,9 @@
   {
    "id": "migraine",
    "name": "Migraine",
+   "group": "Mind and nerves",
    "also": [],
+   "caution": null,
    "drugs": [
     {
      "parts": [
@@ -427,7 +1102,8 @@
      "share_of": "of patients, to prevent attacks",
      "finding": null,
      "essential": false,
-     "note": "It can seriously harm an unborn baby. Anyone who is or could become pregnant should talk to a doctor about it."
+     "note": "It can seriously harm an unborn baby. Anyone who is or could become pregnant should talk to a doctor about it.",
+     "basis": "study"
     },
     {
      "parts": [
@@ -438,7 +1114,8 @@
      "share_of": "of patients, to prevent attacks",
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -449,7 +1126,8 @@
      "share_of": "of patients, to prevent attacks",
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -460,7 +1138,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -471,7 +1150,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -482,7 +1162,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -493,7 +1174,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     },
     {
      "parts": [
@@ -504,7 +1186,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     }
    ],
    "studies": [
@@ -516,13 +1199,441 @@
    ]
   },
   {
+   "id": "epilepsy",
+   "name": "Epilepsy",
+   "group": "Mind and nerves",
+   "also": [
+    "fits",
+    "seizures"
+   ],
+   "caution": "Do not stop epilepsy medicine suddenly. It can cause dangerous seizures.",
+   "drugs": [
+    {
+     "parts": [
+      "LEVETIRACETAM"
+     ],
+     "brand": "Levipil",
+     "share": 41.6,
+     "share_of": "of patients, as their first recorded drug",
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "VALPROIC ACID"
+     ],
+     "brand": "Encorate",
+     "share": 15.1,
+     "share_of": "of patients, as their first recorded drug",
+     "finding": null,
+     "essential": true,
+     "note": "It can seriously harm an unborn baby. Anyone who is or could become pregnant should talk to a doctor, and not stop it suddenly.",
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "PHENYTOIN"
+     ],
+     "brand": "Eptoin",
+     "share": 10.7,
+     "share_of": "of patients, as their first recorded drug",
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "CARBAMAZEPINE"
+     ],
+     "brand": "Tegrital",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "CLOBAZAM"
+     ],
+     "brand": "Frisium",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "PHENOBARBITAL"
+     ],
+     "brand": "Gardenal",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": [
+    {
+     "text": "Medical records of 6,219 people across India, 2001 to 2019. Published in 2022.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9055561/",
+     "limits": "At least one author worked for a drug company."
+    },
+    {
+     "text": "1,187 prescriptions at one North Indian hospital, published in 2020. There valproate came first (50%), then clobazam (39%) and levetiracetam (28%).",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7722908/",
+     "limits": "One hospital. The two studies differ, so use depends on where you are treated."
+    }
+   ]
+  },
+  {
+   "id": "rheumatoid-arthritis",
+   "name": "Rheumatoid arthritis",
+   "group": "Joints, pain and fever",
+   "also": [
+    "ra"
+   ],
+   "caution": null,
+   "drugs": [
+    {
+     "parts": [
+      "METHOTREXATE"
+     ],
+     "brand": "Folitrax",
+     "share": 86,
+     "share_of": "of patients",
+     "finding": null,
+     "essential": true,
+     "note": "Usually taken once a week, not daily. Taking it daily by mistake can be deadly.",
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "HYDROXYCHLOROQUINE"
+     ],
+     "brand": "HCQS",
+     "share": 52,
+     "share_of": "of patients",
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "LEFLUNOMIDE"
+     ],
+     "brand": "Lefra",
+     "share": 37,
+     "share_of": "of patients",
+     "finding": null,
+     "essential": false,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "SULFASALAZINE"
+     ],
+     "brand": "Saaz",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "AZATHIOPRINE"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": [
+    {
+     "text": "3,550 patients at six Indian centres, published in 2024.",
+     "url": "https://doi.org/10.59556/japi.72.0756",
+     "limits": "Patients of specialist clinics. It counts only drugs that slow the disease, not painkillers."
+    }
+   ]
+  },
+  {
+   "id": "fever-and-pain",
+   "name": "Fever and pain",
+   "group": "Joints, pain and fever",
+   "also": [
+    "fever",
+    "headache",
+    "body ache",
+    "painkiller"
+   ],
+   "caution": "If it could be dengue, avoid aspirin, ibuprofen and similar painkillers until a doctor has checked you.",
+   "drugs": [
+    {
+     "parts": [
+      "ACETAMINOPHEN"
+     ],
+     "brand": "Dolo 650",
+     "share": 66.5,
+     "share_of": "of adults surveyed",
+     "finding": null,
+     "essential": true,
+     "note": "Too much can badly damage the liver. Many cold medicines contain it too, so check the pack.",
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "DICLOFENAC"
+     ],
+     "brand": "Voveran",
+     "share": 30,
+     "share_of": "of adults surveyed",
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "ASPIRIN"
+     ],
+     "brand": null,
+     "share": 29,
+     "share_of": "of adults surveyed",
+     "finding": null,
+     "essential": true,
+     "note": "Not for children with fever. It can worsen bleeding in dengue.",
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "IBUPROFEN"
+     ],
+     "brand": "Brufen",
+     "share": 28,
+     "share_of": "of adults surveyed",
+     "finding": null,
+     "essential": true,
+     "note": "It can worsen bleeding in dengue.",
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "MEFENAMIC ACID"
+     ],
+     "brand": "Meftal",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": [
+    {
+     "text": "Survey of 200 adults in Mysuru, 2025 to 2026. Published in 2026.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13871798/",
+     "limits": "A small, mostly young and well-educated city group. It covers all pain, mainly headache and fever."
+    }
+   ]
+  },
+  {
+   "id": "osteoarthritis",
+   "name": "Osteoarthritis",
+   "group": "Joints, pain and fever",
+   "also": [
+    "knee pain",
+    "joint pain",
+    "worn joints"
+   ],
+   "caution": "Taking ibuprofen or diclofenac for long can harm the stomach, kidneys and heart. Ask a doctor first.",
+   "drugs": [
+    {
+     "parts": [
+      "ACETAMINOPHEN"
+     ],
+     "brand": "Crocin",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "IBUPROFEN"
+     ],
+     "brand": "Brufen",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "DICLOFENAC"
+     ],
+     "brand": "Voveran",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": []
+  },
+  {
+   "id": "gout",
+   "name": "Gout",
+   "group": "Joints, pain and fever",
+   "also": [
+    "uric acid"
+   ],
+   "caution": null,
+   "drugs": [
+    {
+     "parts": [
+      "ALLOPURINOL"
+     ],
+     "brand": "Zyloric",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": "Lowers uric acid over time. A new rash needs a doctor at once.",
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "COLCHICINE"
+     ],
+     "brand": "Goutnil",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": "For a sudden attack. Too much is poisonous.",
+     "basis": "listed"
+    }
+   ],
+   "studies": []
+  },
+  {
+   "id": "type-2-diabetes",
+   "name": "Type 2 diabetes",
+   "group": "Hormones, blood, stomach and kidneys",
+   "also": [
+    "diabetes",
+    "high blood sugar",
+    "sugar"
+   ],
+   "caution": null,
+   "drugs": [
+    {
+     "parts": [
+      "METFORMIN"
+     ],
+     "brand": "Glycomet",
+     "share": 95,
+     "share_of": "of prescriptions at one hospital",
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "GLIMEPIRIDE"
+     ],
+     "brand": "Amaryl",
+     "share": null,
+     "share_of": null,
+     "finding": "Most often added to metformin",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "TENELIGLIPTIN"
+     ],
+     "brand": "Ziten",
+     "share": null,
+     "share_of": null,
+     "finding": "Most prescribed drug of its type (gliptins)",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "INSULIN GLARGINE"
+     ],
+     "brand": "Lantus",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "INSULIN HUMAN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    }
+   ],
+   "studies": [
+    {
+     "text": "336 prescriptions at the diabetes clinic of AIIMS Bhopal, published in 2021.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8142908/",
+     "limits": "One hospital, so other places may differ."
+    },
+    {
+     "text": "LANDMARC, 6,236 people across India, published in 2021: 93% took a drug from metformin's group and 76% one from glimepiride's group.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8279635/",
+     "limits": "Everyone in it already took at least two diabetes drugs. Paid for by Sanofi, which makes diabetes medicines."
+    }
+   ]
+  },
+  {
    "id": "acid-reflux",
    "name": "Acid reflux",
+   "group": "Hormones, blood, stomach and kidneys",
    "also": [
     "heartburn",
     "gerd",
     "acidity"
    ],
+   "caution": null,
    "drugs": [
     {
      "parts": [
@@ -533,7 +1644,8 @@
      "share_of": "of patients",
      "finding": null,
      "essential": false,
-     "note": null
+     "note": null,
+     "basis": "study"
     },
     {
      "parts": [
@@ -544,7 +1656,8 @@
      "share_of": "of patients",
      "finding": null,
      "essential": true,
-     "note": "The essential medicines list has only the injection, not the tablet."
+     "note": "The essential medicines list has only the injection, not the tablet.",
+     "basis": "study"
     },
     {
      "parts": [
@@ -555,7 +1668,8 @@
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
     }
    ],
    "studies": [
@@ -569,10 +1683,12 @@
   {
    "id": "underactive-thyroid",
    "name": "Underactive thyroid",
+   "group": "Hormones, blood, stomach and kidneys",
    "also": [
     "hypothyroidism",
     "thyroid"
    ],
+   "caution": null,
    "drugs": [
     {
      "parts": [
@@ -583,7 +1699,8 @@
      "share_of": null,
      "finding": "The standard treatment",
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "study"
     }
    ],
    "studies": [
@@ -595,73 +1712,133 @@
    ]
   },
   {
-   "id": "rheumatoid-arthritis",
-   "name": "Rheumatoid arthritis",
+   "id": "anaemia",
+   "name": "Anaemia (low haemoglobin)",
+   "group": "Hormones, blood, stomach and kidneys",
    "also": [
-    "ra"
+    "anemia",
+    "iron deficiency",
+    "low haemoglobin",
+    "weakness"
    ],
+   "caution": "Anaemia has several causes, and each needs different treatment. A blood test shows which one you have.",
    "drugs": [
     {
      "parts": [
-      "METHOTREXATE"
-     ],
-     "brand": "Folitrax",
-     "share": 86,
-     "share_of": "of patients",
-     "finding": null,
-     "essential": true,
-     "note": "Usually taken once a week, not daily. Taking it daily by mistake can be deadly."
-    },
-    {
-     "parts": [
-      "HYDROXYCHLOROQUINE"
-     ],
-     "brand": "HCQS",
-     "share": 52,
-     "share_of": "of patients",
-     "finding": null,
-     "essential": true,
-     "note": null
-    },
-    {
-     "parts": [
-      "LEFLUNOMIDE"
-     ],
-     "brand": "Lefra",
-     "share": 37,
-     "share_of": "of patients",
-     "finding": null,
-     "essential": false,
-     "note": null
-    },
-    {
-     "parts": [
-      "SULFASALAZINE"
-     ],
-     "brand": "Saaz",
-     "share": null,
-     "share_of": null,
-     "finding": null,
-     "essential": true,
-     "note": null
-    },
-    {
-     "parts": [
-      "AZATHIOPRINE"
+      "FOLIC ACID",
+      "IRON"
      ],
      "brand": null,
      "share": null,
      "share_of": null,
      "finding": null,
      "essential": true,
-     "note": null
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "FOLIC ACID"
+     ],
+     "brand": "Folvite",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null,
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "IRON SUCROSE"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": "An injection, given in hospital.",
+     "basis": "listed"
+    },
+    {
+     "parts": [
+      "HYDROXOCOBALAMIN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": "An injection for low vitamin B12. US hospitals also use it for poisoning and other emergencies, so the reports below may come from those.",
+     "basis": "listed"
+    }
+   ],
+   "studies": []
+  },
+  {
+   "id": "chronic-kidney-disease",
+   "name": "Chronic kidney disease",
+   "group": "Hormones, blood, stomach and kidneys",
+   "also": [
+    "ckd",
+    "kidney failure"
+   ],
+   "caution": "Many common medicines, including painkillers such as ibuprofen, can harm weak kidneys. Ask a doctor before taking anything new.",
+   "drugs": [
+    {
+     "parts": [
+      "TELMISARTAN"
+     ],
+     "brand": "Telma",
+     "share": null,
+     "share_of": null,
+     "finding": "Drugs of this kind (ACE inhibitors and ARBs) were prescribed to 48%",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "AMLODIPINE"
+     ],
+     "brand": "Amlong",
+     "share": null,
+     "share_of": null,
+     "finding": "Calcium channel blockers, like this one, were prescribed to 43%",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "ATORVASTATIN"
+     ],
+     "brand": "Atorva",
+     "share": null,
+     "share_of": null,
+     "finding": "Statins, like this one, were prescribed to 40%",
+     "essential": true,
+     "note": null,
+     "basis": "study"
+    },
+    {
+     "parts": [
+      "ERYTHROPOIETIN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": "An injection for anaemia caused by kidney disease.",
+     "basis": "listed"
     }
    ],
    "studies": [
     {
-     "text": "3,550 patients at six Indian centres, published in 2024.",
-     "url": "https://doi.org/10.59556/japi.72.0756",
-     "limits": "Patients of specialist clinics. It counts only drugs that slow the disease, not painkillers."
+     "text": "The Indian CKD study: prescriptions of 3,966 people at 11 centres, published in 2021.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8418981/",
+     "limits": "It reports types of drug, not single drugs; the examples are ours. Mild to moderate disease only, not dialysis."
     }
    ]
   }

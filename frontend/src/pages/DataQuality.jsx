@@ -59,7 +59,7 @@ export default function DataQuality() {
         <dl className="grid md:grid-cols-2 gap-6 text-sm">
           <div><dt className="font-semibold">Named on the official leaflet</dt><dd className="mt-1 text-muted">A computer looked for the problem in the drug's official US leaflet. We only do this for about 40 common drugs. It can miss problems written in other words, and now and then it gets one wrong, so check the leaflet itself.</dd></div>
           <div><dt className="font-semibold">Sudden burst, or many from lawyers</dt><dd className="mt-1 text-muted">We warn you when most reports of a problem fall in one half-year, unlike the drug's other reports, or when at least 1 in 10 came from lawyers. News, lawsuits and recalls can do this. The warning does not mean the side effect is false, and no warning does not prove it is true.</dd></div>
-          <div><dt className="font-semibold">Drugs used for a disease</dt><dd className="mt-1 text-muted">These come from published Indian studies and India's National List of Essential Medicines 2022, not from the FDA reports. India has no national survey of prescriptions, so each page names its studies and their limits. They show what is common, not what works best.</dd></div>
+          <div><dt className="font-semibold">Drugs used for a disease</dt><dd className="mt-1 text-muted">These come from published Indian studies, national treatment guidelines and India's National List of Essential Medicines 2022, not from the FDA reports. India has no national survey of prescriptions, so each page names its sources and their limits, and says so when we found no study. They are not advice on what works best.</dd></div>
         </dl>
       </Card>
       <details open={passed < checks.length}>
