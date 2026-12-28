@@ -4,15 +4,22 @@ import { useCallback, useEffect, useState } from 'react';
 export const MIN_BACKGROUND = 10;
 
 export const POLICIES = {
-  primary: 'Primary suspect',
-  all_suspect: 'All suspect',
-  all_reported: 'All reported',
+  primary: 'Main suspect',
+  all_suspect: 'Any suspect',
+  all_reported: 'Any mention',
 };
 
 export const OUTCOME_NAMES = {
   DE: 'Death', LT: 'Life-threatening', HO: 'Hospitalization', DS: 'Disability',
   CA: 'Congenital anomaly', RI: 'Required intervention', OT: 'Other serious',
 };
+
+export const LIMITS = [
+  'Whether the drug caused the problem.',
+  'How common a problem is, because nobody records how many people took the drug and were fine.',
+  'Whether news coverage led to more reports.',
+  'Whether the problem was really the illness being treated.',
+];
 
 export const isFlagged = (s) => s.screening_status === 'POTENTIAL_SIGNAL';
 export const hasWeakBackground = (s) => (s.background_cases ?? s.c) < MIN_BACKGROUND;
@@ -29,9 +36,30 @@ export const ratio = (v) => {
   return num(v, v >= 100 ? 0 : 2);
 };
 
-export const expected = (v) => (v == null ? '—' : v < 0.1 ? '<0.1' : num(v, 1));
+export const expected = (v) => (v == null ? '—' : v < 0.1 ? '<0.1' : num(v, v < 100 ? 1 : 0));
 
-export const quarterRange = (q) => (!q?.length ? '' : q.length === 1 ? q[0] : `${q[0]} to ${q[q.length - 1]}`);
+export const quarterName = (q) => q?.replace(/^(\d{4})Q(\d)$/, 'Q$2 $1');
+export const quarterRange = (q) => (!q?.length ? '' : q.length === 1 ? quarterName(q[0]) : `${quarterName(q[0])} to ${quarterName(q[q.length - 1])}`);
+
+/** How many times more cases than expected. */
+export const timesExpected = (s) => (s.expected_cases > 0 ? s.observed_cases / s.expected_cases : null);
+export const times = (v) => (v == null ? '—' : v >= 10 && v < 1000 ? `${num(v)}×` : v < 10 ? `${num(v, 1)}×` : `${ratio(v)}×`);
+
+const KEEP = 'AIDS ALT AST BK CNS COVID CSF DNA DRESS ECG EEG GVHD HDL HIV HLA II III INR IV IVTH JC LDL MALT MB MRI PSA QRS QT RNA SARS SJS ST VI VII VIII IX XI XII XIII'.split(' ');
+const SPECIAL = { IGA: 'IgA', IGE: 'IgE', IGG: 'IgG', IGM: 'IgM', PH: 'pH', COV: 'CoV', TC: 'Tc', '99M': '99m' };
+const NAMES = 'BARR BARRE BUDD CHIARI EPSTEIN GUILLAIN HODGKIN JAKOB CREUTZFELDT JOHNSON KORSAKOFF LANGERHANS LEWY LYME NILE STEVENS WILLEBRAND ZIKA'.split(' ');
+const capital = (w) => w.charAt(0) + w.slice(1).toLowerCase();
+
+/** FDA terms arrive in capitals, which are slow to read. Sentence case, keeping abbreviations and people's names. */
+export function term(text) {
+  if (!text) return '';
+  const out = text.replace(/\b(TO|OF|WITH|IN|AS) A (?=[A-Z])/g, '$1 a ').replace(/[A-Z0-9']+/g, (w) => {
+    if (SPECIAL[w]) return SPECIAL[w];
+    if (KEEP.includes(w) || /\d/.test(w) || w.length === 1) return w;
+    return /'S?$/.test(w) || NAMES.includes(w) ? capital(w) : w.toLowerCase();
+  });
+  return /^[a-z]+(?![A-Za-z])/.test(out) ? out.charAt(0).toUpperCase() + out.slice(1) : out;
+}
 
 export function errorText(err) {
   if (err?.response?.status === 503) return 'The API is running but has no results yet. Run the pipeline first.';

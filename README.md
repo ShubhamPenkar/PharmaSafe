@@ -99,7 +99,7 @@ cd frontend && npm run dev                     # React application on :5173
 streamlit run dashboard/app.py                 # dashboard on :8501
 ```
 
-Docker (`Dockerfile`, `docker-compose.yml`): `docker compose run --rm pipeline` then `docker compose up dashboard api`. The image mounts `./data` and `./reports`; it has not been build-tested in the environment this was developed in.
+Docker (`Dockerfile`, `docker-compose.yml`): `docker compose run --rm pipeline` then `docker compose up web` for the React app and API, or `docker compose up dashboard` for the legacy dashboard; all ports are limited to this PC. The image mounts `./data` and `./reports`; it has not been build-tested in the environment this was developed in.
 
 ## 6. API
 

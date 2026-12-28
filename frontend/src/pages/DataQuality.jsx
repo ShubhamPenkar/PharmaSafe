@@ -1,13 +1,25 @@
 import React from 'react';
-import { Badge, Card, Empty, LoadError, Loading, Page, PassBadge, Stat, StatRow } from '../components/ui';
-import { fetchQualityReport } from '../api/client';
-import { num, quarterRange, useAsync } from '../lib';
+import { Badge, Card, Empty, LoadError, Loading, Page, PassBadge, Stats } from '../components/ui';
+import { Bars } from '../components/Compare';
+import { fetchOverview, fetchQualityReport } from '../api/client';
+import { LIMITS, num, quarterName, quarterRange, useAsync } from '../lib';
+
+const STEPS = [
+  ['People send reports', 'Patients, doctors and drug companies tell the FDA about problems people had while taking a drug.'],
+  ['We tidy them up', 'We remove repeated versions of a report and group brand names, so Lipitor counts as atorvastatin.'],
+  ['We compare', 'We check whether a problem comes up more with one drug than with all the others.'],
+];
+const RULES = [
+  ['min_cases', 'Enough cases', 'at least', 'cases'], ['min_prr', 'Reported more often than with other drugs', 'at least', 'PRR'],
+  ['min_ror_ci_lower', 'Still higher after allowing for uncertainty', 'above', 'ROR, lower 95% limit'], ['min_chi2', 'Unlikely to be chance', 'at least', 'chi-square'],
+];
 
 export default function DataQuality() {
+  const overview = useAsync(() => fetchOverview(), []);
   const { data, error, reload } = useAsync(fetchQualityReport, []);
   if (error) return <LoadError error={error} onRetry={reload} />;
   if (!data) return <Loading />;
-  if (!data.checks) return <Page title="Data quality"><Card><Empty>No audit found. Run the full pipeline to create one.</Empty></Card></Page>;
+  if (!data.checks) return <Page title="How it works"><Card><Empty>No audit found. Run the full pipeline to create one.</Empty></Card></Page>;
 
   const passed = data.checks.filter((c) => c.passed).length;
   const checks = [...data.checks].sort((a, b) => a.passed - b.passed);
@@ -18,20 +30,59 @@ export default function DataQuality() {
   const raw = tables.reduce((n, [, m]) => n + m.raw_rows, 0);
   const keptTotal = tables.reduce((n, [, m]) => n + kept(m), 0);
   return (
-    <Page title="Data quality" intro="Where the data came from, what was removed, and whether the counts add up.">
-      <StatRow>
-        <Stat label="Checks passed" value={`${passed} of ${checks.length}`} note={`audited ${new Date(data.audit_timestamp).toLocaleDateString()}`} />
-        <Stat label="Quarters loaded" value={`${loaded.length} of ${archives.length}`} note={quarterRange(loaded)} />
-        <Stat label="Source rows" value={raw} note="across all tables" />
-        <Stat label="Rows removed" value={raw - keptTotal} note={raw ? `${num((100 * (raw - keptTotal)) / raw, 2)}% duplicates and orphans` : null} />
-      </StatRow>
-      <Card title="Checks" note="Failures are listed first." flush>
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead><tr><th>Check</th><th>Detail</th><th>Result</th></tr></thead>
-            <tbody>{checks.map((c) => <tr key={c.check}><td>{c.check}</td><td className="text-muted">{c.detail || '—'}</td><td><PassBadge passed={c.passed} /></td></tr>)}</tbody>
-          </table>
-        </div>
+    <Page title="How it works" intro="Where the numbers come from, and what they can and cannot tell you.">
+      <ol className="grid md:grid-cols-3 gap-6 lg:gap-10">
+        {STEPS.map(([title, text], i) => (
+          <li key={title} className="border-t-2 border-series pt-4">
+            <h2 className="font-semibold">{i + 1}. {title}</h2><p className="mt-1 text-sm text-muted">{text}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="grid lg:grid-cols-2 gap-8">
+        <Card title="How to read the bars">
+          <ul className="space-y-4">
+            {[[90, 'Reported 50 or more times as often as usual'], [20, 'Reported 10 to 50 times as often'], [4, 'Reported a few times as often'], [1, 'Reported about as often as with other drugs']].map(([v, text]) => (
+              <li key={v} className="grid grid-cols-[3rem_1fr] items-center"><Bars value={v} /><span>{text}</span></li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm text-muted">More bars means more unusual, not more dangerous.</p>
+        </Card>
+        <Card title="What it cannot tell you">
+          <ul className="space-y-3 text-sm">
+            {LIMITS.map((x) => (
+              <li key={x} className="flex gap-3"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-series shrink-0" />{x}</li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+      <details open={passed < checks.length}>
+        <summary className="link cursor-pointer w-fit text-lg">Details for experts</summary>
+        <div className="space-y-8 mt-6">
+        <Card title="What counts as a signal" note="A pair must pass all four tests. They are loose on purpose, so that fewer real problems slip through.">
+          {!overview.data ? <Loading /> : (
+            <dl className="divide-y divide-line text-sm">
+              {RULES.filter(([k]) => overview.data.criteria?.[k] != null).map(([k, name, word, unit]) => (
+                <div key={k} className="flex justify-between gap-4 py-3"><dt>{name}</dt><dd className="text-muted text-right">{unit === 'cases' ? `${word} ${overview.data.criteria[k]} cases` : `${unit} ${word} ${overview.data.criteria[k]}`}</dd></div>
+              ))}
+            </dl>
+          )}
+        </Card>
+      <Card title="Data checks" note={`Last run ${new Date(data.audit_timestamp).toLocaleDateString()}`}>
+        <Stats items={[
+          { label: 'Checks passed', value: `${passed} of ${checks.length}` },
+          { label: 'Quarters loaded', value: `${loaded.length} of ${archives.length}`, note: quarterRange(loaded) },
+          { label: 'Source rows', value: raw },
+          { label: 'Rows removed', value: raw - keptTotal, note: raw ? `${num((100 * (raw - keptTotal)) / raw, 2)}% duplicates and orphans` : null },
+        ]} />
+        <details className="mt-6" open={passed < checks.length}>
+          <summary className="link text-sm cursor-pointer w-fit">Show every check</summary>
+          <div className="overflow-x-auto mt-3 border border-line rounded-lg">
+            <table className="data-table">
+              <thead><tr><th>Check</th><th>Detail</th><th>Result</th></tr></thead>
+              <tbody>{checks.map((c) => <tr key={c.check}><td>{c.check}</td><td className="text-muted">{c.detail || '—'}</td><td><PassBadge passed={c.passed} /></td></tr>)}</tbody>
+            </table>
+          </div>
+        </details>
       </Card>
       <Card title="Rows kept per table" flush>
         <div className="overflow-x-auto">
@@ -49,13 +100,15 @@ export default function DataQuality() {
           <table className="data-table">
             <thead><tr><th>Quarter</th><th>File</th><th className="num">Size</th><th>SHA-256</th><th>In this build</th></tr></thead>
             <tbody>{archives.map(([q, a]) => (
-              <tr key={q}><td className="font-medium">{q}</td><td>{a.filename}</td><td className="num">{num(a.file_size_mb, 1)} MB</td>
+              <tr key={q}><td className="font-medium">{quarterName(q)}</td><td>{a.filename}</td><td className="num">{num(a.file_size_mb, 1)} MB</td>
                 <td className="font-mono text-xs text-muted" title={a.sha256_checksum}>{a.sha256_checksum?.slice(0, 16)}…</td>
                 <td>{loaded.includes(q) ? <Badge kind="good">Loaded</Badge> : <Badge>Not loaded</Badge>}</td></tr>
             ))}</tbody>
           </table>
         </div>
       </Card>
+        </div>
+      </details>
     </Page>
   );
 }

@@ -102,10 +102,13 @@ def signals(store: Store, role_policy: RolePolicy = "primary", drug: Optional[st
             status: Optional[Status] = "POTENTIAL_SIGNAL", min_cases: Annotated[int, Query(ge=0)] = 0,
             min_background: Annotated[int, Query(ge=0, description="minimum cases of the reaction without the drug (cell c)")] = 0,
             sort_by: str = "ROR_CI_lower", descending: bool = True,
-            limit: Annotated[int, Query(ge=1, le=1000)] = 100, offset: Annotated[int, Query(ge=0)] = 0):
+            limit: Annotated[int, Query(ge=1, le=1000)] = 100, offset: Annotated[int, Query(ge=0)] = 0,
+            exact_reaction: Annotated[bool, Query(description="match the whole reaction name instead of part of it")] = False,
+            exclude_product_issues: Annotated[bool, Query(description="leave out terms about using, making or supplying the product")] = False):
     if sort_by not in SORTABLE:
         raise HTTPException(status_code=422, detail=f"sort_by must be one of {sorted(SORTABLE)}")
-    return store.signals(role_policy, drug, reaction, status, min_cases, sort_by, descending, limit, offset, min_background=min_background)
+    return store.signals(role_policy, drug, reaction, status, min_cases, sort_by, descending, limit, offset,
+                         min_background=min_background, exact_reaction=exact_reaction, exclude_product_issues=exclude_product_issues)
 
 
 @app.get("/signals/{drug_id}/{reaction_term}")

@@ -6,6 +6,7 @@ the Gold Parquet tables written by the pipeline.
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -23,6 +24,9 @@ SIGNAL_COLUMNS = [
 ]
 MIN_BACKGROUND_CASES = 10     # fewer cases of the reaction without the drug makes ROR/PRR unstable
 MIN_SHORT_REPORT_CASES = 3
+# Reaction terms about how a product was used, made or supplied, rather than what happened to a person's body
+PRODUCT_ISSUE = (r"\bPRODUCT\b|\bDEVICE\b|\bDOSE\b|DOSAGE|OFF LABEL|PRESCRI|DISPENS|MEDICATION ERROR|DRUG INEFFECTIVE|DRUG EFFECT|"
+                 r"DRUG EFFECTIVE|DRUG DELIVERY|THERAPY|THERAPEUTIC|\bTREATMENT\b|EXPOSURE|UNDERDOSE|SYRINGE|NEEDLE|INSURANCE|NO ADVERSE EVENT")
 SORTABLE = {"ROR", "ROR_CI_lower", "PRR", "observed_cases", "chi2_yates", "drug_name", "reaction_term"}
 
 
@@ -91,7 +95,7 @@ class GoldStore:
 
     def top_pairs(self, n: int = 20, role_policy: str = "primary") -> List[Dict[str, Any]]:
         t = self.signals_table(role_policy).sort_by([("observed_cases", "descending")]).slice(0, n)
-        return _records(t.select(["drug_name", "reaction_term", "observed_cases", "ROR", "screening_status"]))
+        return _records(t.select(["drug_name", "reaction_term", "observed_cases", "expected_cases", "background_cases", "ROR", "screening_status"]))
 
     def outcomes(self) -> List[Dict[str, Any]]:
         return _records(self.table("outcome_summary").sort_by([("cases", "descending")]))
@@ -154,7 +158,7 @@ class GoldStore:
     def signals(self, role_policy: str = "primary", drug: Optional[str] = None, reaction: Optional[str] = None,
                 status: Optional[str] = "POTENTIAL_SIGNAL", min_cases: int = 0, sort_by: str = "ROR_CI_lower",
                 descending: bool = True, limit: int = 100, offset: int = 0, exact: bool = False,
-                min_background: int = 0) -> Dict[str, Any]:
+                min_background: int = 0, exact_reaction: bool = False, exclude_product_issues: bool = False) -> Dict[str, Any]:
         if sort_by not in SORTABLE:
             raise ValueError(f"sort_by must be one of {sorted(SORTABLE)}")
         expr = pc.field("observed_cases") >= min_cases
@@ -162,14 +166,16 @@ class GoldStore:
             expr &= pc.field("background_cases") >= min_background
         if status:
             expr &= pc.field("screening_status") == status
-        for field, value in (("drug_name", drug), ("reaction_term", reaction)):
+        for field, value, whole in (("drug_name", drug, exact), ("reaction_term", reaction, exact or exact_reaction)):
             if value:
                 v = value.strip().upper()
-                expr &= (pc.field(field) == v) if exact else pc.match_substring(pc.field(field), v)
+                expr &= (pc.field(field) == v) if whole else pc.match_substring(pc.field(field), v)
+        if exclude_product_issues:
+            expr &= ~pc.match_substring_regex(pc.field("reaction_term"), PRODUCT_ISSUE)
         t = self.signals_table(role_policy, columns=self._signal_columns(role_policy), filter=expr)
         total = t.num_rows
         t = t.sort_by([(sort_by, "descending" if descending else "ascending")]).slice(offset, limit)
-        items = [{**r, "role_policy": role_policy} for r in _records(t)]
+        items = [{**r, "role_policy": role_policy, "product_issue": bool(re.search(PRODUCT_ISSUE, r["reaction_term"]))} for r in _records(t)]
         return {"total": total, "offset": offset, "limit": limit, "items": items}
 
     def signal(self, drug: str, reaction: str, role_policy: str = "primary") -> Optional[Dict[str, Any]]:

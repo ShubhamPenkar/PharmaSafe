@@ -1,5 +1,6 @@
 # docker compose run --rm pipeline        # build Bronze -> Gold from data/raw/official
-# docker compose up dashboard api         # dashboard on :8501, API on :8000
+# docker compose up web                   # React app on http://127.0.0.1:5173, with the API
+# docker compose up dashboard             # legacy Streamlit dashboard on http://127.0.0.1:8501
 x-pharmasafe: &pharmasafe
   build: .
   image: pharmasafe
@@ -14,8 +15,13 @@ services:
     profiles: ["pipeline"]
   dashboard:
     <<: *pharmasafe
-    ports: ["8501:8501"]
+    ports: ["127.0.0.1:8501:8501"]
   api:
     <<: *pharmasafe
     command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
     ports: ["127.0.0.1:8000:8000"]
+  web:
+    build: ./frontend
+    image: pharmasafe-web
+    depends_on: [api]
+    ports: ["127.0.0.1:5173:80"]

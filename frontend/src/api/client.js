@@ -23,6 +23,11 @@ export const searchDrugs = async (query, limit = 25) => {
   return res.data;
 };
 
+export const searchReactions = async (query, limit = 5) => {
+  const res = await api.get('/reactions', { params: { q: query, limit } });
+  return res.data;
+};
+
 export const fetchDrugDetail = async (drugId, rolePolicy = 'primary', topReactions = 100) => {
   const res = await api.get(`/drugs/${encodeURIComponent(drugId)}`, {
     params: { role_policy: rolePolicy, top_reactions: topReactions }
@@ -34,6 +39,8 @@ export const fetchSignals = async ({
   rolePolicy = 'primary',
   drug = null,
   reaction = null,
+  exactReaction = false,
+  hideIssues = false,
   status = 'POTENTIAL_SIGNAL',
   minCases = 0,
   minBackground = 0,
@@ -52,7 +59,8 @@ export const fetchSignals = async ({
     offset
   };
   if (drug) params.drug = drug;
-  if (reaction) params.reaction = reaction;
+  if (hideIssues) params.exclude_product_issues = true;
+  if (reaction) Object.assign(params, { reaction, exact_reaction: exactReaction });
   if (status && status !== 'All') params.status = status;
 
   const res = await api.get('/signals', { params });

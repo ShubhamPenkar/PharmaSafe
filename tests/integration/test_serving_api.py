@@ -1,5 +1,7 @@
 """GoldStore and the FastAPI app over the synthetic Gold layer (isolated temp directory)."""
 
+import re
+
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
@@ -12,7 +14,8 @@ from src.analytics.temporal_analytics import TemporalAnalytics
 from src.ingestion.bronze_pipeline import BronzePipeline
 from src.ingestion.faers_sample_builder import build_synthetic_faers_quarter, build_synthetic_faers_quarter_2
 from src.preprocessing.silver_pipeline import SilverPipeline
-from src.serving.gold_store import GoldStore
+from src.serving import gold_store
+from src.serving.gold_store import PRODUCT_ISSUE, GoldStore
 from src.utils.config_loader import load_analysis_config, load_data_sources_config
 
 
@@ -85,6 +88,31 @@ def test_min_background_hides_unstable_ratios(store):
     kept = store.signals(status=None, limit=1000, min_background=floor)["items"]
     assert kept and all(r["background_cases"] >= floor for r in kept)
     assert len(kept) == sum(r["background_cases"] >= floor for r in everything)
+
+
+def test_exact_reaction_ignores_longer_names(client):
+    every = {"status": "NOT_FLAGGED"}, {"status": "POTENTIAL_SIGNAL"}
+    term = next(i["reaction_term"] for q in every for i in client.get("/signals", params=q).json()["items"])
+    part = term[:-1]
+    totals = {exact: sum(client.get("/signals", params={**q, "reaction": part, "exact_reaction": exact}).json()["total"] for q in every)
+              for exact in (False, True)}
+    assert totals[False] > 0 and totals[True] == 0
+    assert any(client.get("/signals", params={**q, "reaction": term, "exact_reaction": True}).json()["total"] for q in every)
+
+
+def test_product_issues_are_separated_from_side_effects():
+    def issue(term):
+        return bool(re.search(PRODUCT_ISSUE, term))
+    assert all(map(issue, ["PRODUCT DOSE OMISSION ISSUE", "OFF LABEL USE", "DEVICE LEAKAGE", "DRUG INEFFECTIVE"]))
+    assert not any(map(issue, ["PRODUCTIVE COUGH", "FOREIGN BODY IN REPRODUCTIVE TRACT", "NAUSEA", "DRUG HYPERSENSITIVITY"]))
+
+
+def test_product_issues_can_be_left_out(store, monkeypatch):
+    items = store.signals(status=None, limit=1000)["items"]
+    term = items[0]["reaction_term"]
+    monkeypatch.setattr(gold_store, "PRODUCT_ISSUE", f"^{re.escape(term)}$")
+    kept = store.signals(status=None, limit=1000, exclude_product_issues=True)["items"]
+    assert len(kept) == sum(r["reaction_term"] != term for r in items)
 
 
 def test_only_the_local_app_may_call_the_api_from_a_browser(client):

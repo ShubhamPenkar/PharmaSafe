@@ -1,0 +1,3 @@
+# The legacy dashboard is reachable from this PC only. Docker overrides this inside its container.
+[server]
+address = "127.0.0.1"

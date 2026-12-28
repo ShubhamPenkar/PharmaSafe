@@ -5,38 +5,47 @@
 @layer base {
   :root {
     color-scheme: light;
-    --page: 244 246 249; --surface: 255 255 255; --sunken: 238 241 246; --line: 218 223 232;
-    --ink: 20 27 40; --muted: 86 97 116;
-    --accent: 29 91 184; --accent-soft: 228 238 252; --on-accent: 255 255 255; --series: 37 125 224;
-    --flag: 176 42 48; --flag-soft: 253 235 235; --warn: 133 83 0; --warn-soft: 254 243 219;
-    --good: 0 108 40; --good-soft: 226 246 232;
+    --page: 246 249 248; --surface: 255 255 255; --sunken: 237 243 241; --line: 217 226 223;
+    --ink: 18 33 31; --muted: 82 101 95;
+    --accent: 7 101 95; --accent-soft: 221 241 237; --on-accent: 255 255 255; --series: 0 137 123;
+    --hero: 9 53 51; --hero-ink: 240 250 247; --hero-muted: 168 205 198; --hero-line: 39 88 84;
+    --flag: 168 44 40; --flag-soft: 252 235 233; --warn: 128 80 0; --warn-soft: 253 243 220;
+    --good: 0 106 58; --good-soft: 224 245 233;
   }
   :root.dark {
     color-scheme: dark;
-    --page: 13 16 22; --surface: 21 25 33; --sunken: 30 35 45; --line: 46 53 66;
-    --ink: 233 237 244; --muted: 155 166 184;
-    --accent: 122 178 250; --accent-soft: 27 46 74; --on-accent: 10 20 36; --series: 51 140 237;
-    --flag: 250 143 143; --flag-soft: 68 28 32; --warn: 245 196 100; --warn-soft: 60 45 16;
-    --good: 104 211 137; --good-soft: 19 55 33;
+    --page: 12 20 19; --surface: 20 32 31; --sunken: 29 44 42; --line: 43 59 57;
+    --ink: 232 240 238; --muted: 155 176 172;
+    --accent: 102 212 199; --accent-soft: 22 62 58; --on-accent: 6 32 30; --series: 31 163 151;
+    --hero: 11 45 43; --hero-ink: 240 250 247; --hero-muted: 160 198 191; --hero-line: 34 79 75;
+    --flag: 250 143 136; --flag-soft: 68 30 28; --warn: 245 196 100; --warn-soft: 58 45 18;
+    --good: 104 211 150; --good-soft: 19 55 38;
   }
   body { @apply bg-page text-ink font-sans antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
   :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-page; }
-  ::selection { background: rgb(var(--accent) / 0.25); }
+  ::selection { background: rgb(var(--series) / 0.25); }
 }
 
 @layer components {
-  .card { @apply bg-surface border border-line rounded-lg; }
-  .field { @apply h-9 px-3 text-sm rounded-md border border-line bg-surface text-ink placeholder:text-muted; }
-  .btn { @apply inline-flex items-center justify-center gap-2 h-9 px-3 text-sm font-medium rounded-md border border-line bg-surface text-ink whitespace-nowrap hover:bg-sunken disabled:opacity-40 disabled:pointer-events-none; }
+  .wrap { @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6; }
+  .card { @apply bg-surface border border-line rounded-xl; }
+  .field { @apply h-10 px-3 text-sm rounded-lg border border-line bg-surface text-ink placeholder:text-muted; }
+  .btn { @apply inline-flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium rounded-lg border border-line bg-surface text-ink whitespace-nowrap transition-colors hover:bg-sunken disabled:opacity-40 disabled:pointer-events-none; }
   .btn-primary { @apply btn bg-accent text-on-accent border-transparent hover:bg-accent hover:opacity-90; }
+  .link { @apply font-medium text-accent rounded hover:underline underline-offset-4; }
   .data-table { @apply w-full text-sm text-left; }
-  .data-table th { @apply px-3 py-2.5 text-xs font-medium text-muted border-b border-line whitespace-nowrap; }
-  .data-table td { @apply px-3 py-2.5 border-b border-line align-top; }
-  .data-table :is(th, td):first-child { @apply pl-4; }
-  .data-table :is(th, td):last-child { @apply pr-4; }
+  .data-table th { @apply px-3 py-2.5 text-xs font-medium text-muted border-b border-line whitespace-nowrap align-bottom; }
+  .data-table td { @apply px-3 py-3 border-b border-line; }
+  .data-table :is(th, td):first-child { @apply pl-5; }
+  .data-table :is(th, td):last-child { @apply pr-5; }
   .data-table tbody tr:last-child td { @apply border-b-0; }
   .data-table .num { @apply text-right tabular-nums whitespace-nowrap; }
+  .grow-x { transform-origin: left; animation: grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 }
+
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes slide-in { from { transform: translateX(2rem); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
