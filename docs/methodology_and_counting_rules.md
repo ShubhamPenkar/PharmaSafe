@@ -119,6 +119,8 @@ A case's *quarter* is the source (FDA publication) quarter of its canonical repo
 ## 4.7 Drug-combination analytics
 For drug pairs co-reported in an eligible case (suspect roles by default), a = cases with both drugs and the reaction; the comparison group is all other eligible cases. Single-drug RORs are shown as context. Co-reporting is not evidence of a pharmacological interaction.
 
+Rankings leave out unreliable pairs by default: fewer than 10 cases of the reaction without the pair, fewer than 3 cases in short reports (5 drugs or fewer), or under half of the pair's cases in short reports. One patient resubmitted under many case numbers with a long drug list otherwise fills the top of the ranking with hundreds of pairs. The statistics themselves are unchanged.
+
 ## 4.8 Validation
 Reference-signal recovery (with negative controls and explicit "not evaluable" outcomes), a threshold/role-policy robustness grid, and a discovery-quarter to evaluation-quarter check are produced by `src/validation/benchmark_evaluator.py` into `reports/validation_report.md`.
 

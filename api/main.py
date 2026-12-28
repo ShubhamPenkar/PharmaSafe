@@ -130,10 +130,11 @@ def trends(store: Store, drug: Optional[str] = None, reaction: Optional[str] = N
 
 
 @app.get("/combinations")
-def combinations(store: Store, drug: Optional[str] = None, status: Optional[Status] = None, limit: Annotated[int, Query(ge=1, le=1000)] = 100):
+def combinations(store: Store, drug: Optional[str] = None, status: Optional[Status] = None, limit: Annotated[int, Query(ge=1, le=1000)] = 100,
+                 include_unreliable: Annotated[bool, Query(description="also rank pairs with few background cases or seen mostly in reports listing many drugs")] = False):
     return {
         "note": "Co-reporting of drugs in a case is not evidence of a pharmacological interaction.",
-        "top_pairs": store.top_combinations(25), "signals": store.combinations(drug, status, limit),
+        "top_pairs": store.top_combinations(25), "signals": store.combinations(drug, status, limit, include_unreliable),
     }
 
 

@@ -21,6 +21,8 @@ SIGNAL_COLUMNS = [
     "a", "b", "c", "d", "n_eligible_cases", "ROR", "ROR_CI_lower", "ROR_CI_upper", "PRR", "PRR_CI_lower", "PRR_CI_upper",
     "chi2_yates", "zero_corrected", "screening_status", "screening_reasons", "method_version", "analysis_timestamp",
 ]
+MIN_BACKGROUND_CASES = 10     # fewer cases of the reaction without the drug makes ROR/PRR unstable
+MIN_SHORT_REPORT_CASES = 3
 SORTABLE = {"ROR", "ROR_CI_lower", "PRR", "observed_cases", "chi2_yates", "drug_name", "reaction_term"}
 
 
@@ -204,7 +206,12 @@ class GoldStore:
         t = self.table("temporal/quarterly_reaction_counts", filter=pc.field("pt") == reaction.upper())
         return _records(t.sort_by("report_quarter"))
 
-    def combinations(self, drug: Optional[str] = None, status: Optional[str] = None, limit: int = 200) -> List[Dict[str, Any]]:
+    def combinations(self, drug: Optional[str] = None, status: Optional[str] = None, limit: int = 200,
+                     include_unreliable: bool = False) -> List[Dict[str, Any]]:
+        """
+        Pair-reaction signals by ROR lower limit. Unless include_unreliable, keeps only pairs with enough background
+        cases and with at least half of their cases (and MIN_SHORT_REPORT_CASES) in reports that list few drugs.
+        """
         if not self.exists("combinations/combination_signals"):
             return []
         expr = pc.scalar(True)
@@ -213,8 +220,18 @@ class GoldStore:
             expr &= (pc.field("drug_1") == d) | (pc.field("drug_2") == d)
         if status:
             expr &= pc.field("screening_status") == status
-        t = self.table("combinations/combination_signals", filter=expr)
-        return _records(t.sort_by([("ROR_CI_lower", "descending")]).slice(0, limit))
+        dataset = self._dataset("combinations/combination_signals")
+        if not include_unreliable:
+            expr &= pc.field("background_cases") >= MIN_BACKGROUND_CASES
+            if "short_report_cases" in dataset.schema.names:   # absent from Gold built before this column existed
+                expr &= (pc.field("short_report_cases") >= MIN_SHORT_REPORT_CASES) & (pc.field("short_report_cases") * 2 >= pc.field("observed_cases"))
+        # Millions of rows: rank on one column first, then read full rows only for the winners
+        ranks = dataset.to_table(columns=["ROR_CI_lower"], filter=expr)
+        if ranks.num_rows > limit:
+            top = ranks.take(pc.select_k_unstable(ranks, limit, [("ROR_CI_lower", "descending")]))
+            expr &= pc.field("ROR_CI_lower") >= pc.min(top["ROR_CI_lower"])
+        order = [("ROR_CI_lower", "descending"), ("drug_1", "ascending"), ("drug_2", "ascending"), ("reaction_term", "ascending")]
+        return _records(dataset.to_table(filter=expr).sort_by(order).slice(0, limit))
 
     def top_combinations(self, limit: int = 50) -> List[Dict[str, Any]]:
         if not self.exists("combinations/drug_combinations"):

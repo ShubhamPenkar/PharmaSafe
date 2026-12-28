@@ -1,5 +1,7 @@
 """GoldStore and the FastAPI app over the synthetic Gold layer (isolated temp directory)."""
 
+import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 from fastapi.testclient import TestClient
 
@@ -89,3 +91,20 @@ def test_only_the_local_app_may_call_the_api_from_a_browser(client):
     allowed = client.get("/health", headers={"Origin": "http://127.0.0.1:5173"})
     assert allowed.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
     assert "access-control-allow-origin" not in client.get("/health", headers={"Origin": "https://example.com"}).headers
+
+
+def test_combinations_rank_reliable_pairs_only_by_default(tmp_path):
+    def row(drug, lower, background, short, observed=10):
+        return {"drug_1": drug, "drug_2": "Z", "reaction_term": "R", "ROR_CI_lower": lower, "background_cases": background,
+                "short_report_cases": short, "observed_cases": observed, "screening_status": "POTENTIAL_SIGNAL"}
+    out = tmp_path / "latest/combinations/combination_signals"
+    out.mkdir(parents=True)
+    (tmp_path / "latest/gold_metrics.json").write_text("{}")
+    pq.write_table(pa.Table.from_pylist([
+        row("LONG_LISTS", 900.0, 50, 4), row("NO_BACKGROUND", 800.0, 9, 10), row("FEW_SHORT", 700.0, 50, 2, observed=3),
+        row("TIE_B", 5.0, 50, 5), row("TIE_A", 5.0, 50, 5), row("BEST", 6.0, 10, 10)]), out / "part-0.parquet")
+    s = GoldStore(tmp_path)
+    assert [r["drug_1"] for r in s.combinations(limit=2)] == ["BEST", "TIE_A"]
+    assert [r["drug_1"] for r in s.combinations()] == ["BEST", "TIE_A", "TIE_B"]
+    assert [r["drug_1"] for r in s.combinations(limit=2, include_unreliable=True)] == ["LONG_LISTS", "NO_BACKGROUND"]
+    assert [r["drug_1"] for r in s.combinations(drug="tie_b")] == ["TIE_B"] and s.combinations(drug="NOPE") == []

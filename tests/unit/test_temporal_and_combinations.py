@@ -57,9 +57,11 @@ def test_pair_frequencies_and_combination_counts(spark):
     assert len(pair) == 1 and (pair[0]["drug_1"], pair[0]["drug_2"], pair[0]["pair_cases"]) == ("A", "B", 4)
     assert pair[0]["expected_pair_cases"] == pytest.approx(6 * 4 / 8) and pair[0]["lift"] == pytest.approx(4 / 3)
 
-    rows = {r["pt"]: r for r in combination_contingency(drugs, reactions, n, pairs, min_cases=1).collect()}
+    short = spark.createDataFrame([("1",), ("3",), ("6",)], ["caseid"])   # case 2 lists many drugs; 6 lacks the pair
+    rows = {r["pt"]: r for r in combination_contingency(drugs, reactions, n, pairs, min_cases=1, short_cases=short).collect()}
     r = rows["R"]
     assert (r["drug_key"], r["a"], r["b"], r["c"], r["d"]) == ("A + B", 3, 1, 1, 3)
     assert r["a"] + r["b"] + r["c"] + r["d"] == n
     s = rows["S"]
     assert (s["a"], s["b"], s["c"], s["d"]) == (1, 3, 3, 1)
+    assert (r["short_report_cases"], s["short_report_cases"]) == (2, 0)

@@ -11,6 +11,10 @@ Co-reporting is not an established pharmacological interaction. As context, each
 single-drug ROR of both components (when available) and a flag saying whether the combination's ROR
 exceeds both; that flag is a screening aid, not evidence of interaction.
 
+short_report_cases counts how many of the a cases list at most SHORT_REPORT_MAX_DRUGS drugs. One patient resubmitted
+under many case numbers with a list of 20-50 drugs puts hundreds of pairs at the top of any ratio ranking, and
+such a report says little about one particular pair, so rankings should prefer pairs seen mostly in short reports.
+
 Outputs under data/gold/<snapshot>/combinations/:
   drug_combinations          pair frequency and co-reporting lift vs independence
   combination_signals        ROR / PRR / screening per (drug pair, reaction)
@@ -21,7 +25,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from pyspark.sql import DataFrame, SparkSession
-from pyspark.sql.functions import broadcast, col, concat_ws, count, lit, row_number, when
+from pyspark.sql.functions import broadcast, coalesce, col, concat_ws, count, lit, row_number, sum as spark_sum, when
 from pyspark.sql import Window
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -35,6 +39,8 @@ from src.signal_detection.metrics import SIGNAL_STATUS
 from src.signal_detection.signal_engine import compute_safety_signals, eligible_population, screening_policies, Z_95
 
 logger = get_logger("PharmaSafe.Combinations")
+
+SHORT_REPORT_MAX_DRUGS = 5
 
 
 def pair_frequencies(drugs: DataFrame, n_eligible: int, min_pair_cases: int, limit: int) -> DataFrame:
@@ -56,15 +62,19 @@ def pair_frequencies(drugs: DataFrame, n_eligible: int, min_pair_cases: int, lim
     return ranked.filter(col("_rk") <= limit).drop("_rk")
 
 
-def combination_contingency(drugs: DataFrame, reactions: DataFrame, n_eligible: int, pairs: DataFrame, min_cases: int) -> DataFrame:
+def combination_contingency(drugs: DataFrame, reactions: DataFrame, n_eligible: int, pairs: DataFrame, min_cases: int,
+                            short_cases: DataFrame) -> DataFrame:
+    """2x2 counts per (drug pair, reaction). short_cases holds the caseid of every case listing few drugs."""
     keyed = pairs.select("drug_1", "drug_2", "pair_cases")
     left, right = drugs.withColumnRenamed("drug_key", "drug_1"), drugs.withColumnRenamed("drug_key", "drug_2")
     pair_case = (
         left.join(right, "caseid").filter(col("drug_1") < col("drug_2"))
         .join(broadcast(keyed), ["drug_1", "drug_2"])
     )
+    marked = reactions.join(short_cases.select("caseid", lit(1).alias("_short")), "caseid", "left")
     a_counts = (
-        pair_case.join(reactions, "caseid").groupBy("drug_1", "drug_2", "pt").agg(count(lit(1)).alias("a"))
+        pair_case.join(marked, "caseid").groupBy("drug_1", "drug_2", "pt")
+        .agg(count(lit(1)).alias("a"), spark_sum(coalesce(col("_short"), lit(0))).alias("short_report_cases"))
         .filter(col("a") >= min_cases)
     )
     event_tot = reactions.groupBy("pt").agg(count(lit(1)).alias("n_event"))
@@ -109,13 +119,14 @@ class InteractionAnalytics:
         pairs.write.mode("overwrite").parquet(str(out / "drug_combinations"))
         pairs = self.spark.read.parquet(str(out / "drug_combinations"))
 
-        counts = combination_contingency(drugs, reactions, n, pairs, min_cases)
+        short_cases = self.spark.read.parquet(str(base / "case_summary")).filter(col("n_drugs") <= SHORT_REPORT_MAX_DRUGS)
+        counts = combination_contingency(drugs, reactions, n, pairs, min_cases, short_cases)
         signals = compute_safety_signals(
             counts, analysis_period=snapshot, role_policy="+".join(roles), min_cases=min_cases,
             min_ror_ci_lower=params.get("min_ror_ci_lower", 1.0), min_prr=params.get("min_prr", 2.0), min_chi2=params.get("min_chi2"),
             method_version=self.analysis_config.get("methodology", {}).get("version", "1.0.0"),
             z=stats.get("z_score", Z_95), zero_cell_correction=stats.get("zero_cell_correction", 0.5),
-        ).join(counts.select("drug_key", col("pt").alias("reaction_term"), "drug_1", "drug_2").withColumnRenamed("drug_key", "drug_name"),
+        ).join(counts.select("drug_key", col("pt").alias("reaction_term"), "drug_1", "drug_2", "short_report_cases").withColumnRenamed("drug_key", "drug_name"),
                ["drug_name", "reaction_term"])
 
         if policy:

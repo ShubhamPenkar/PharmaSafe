@@ -30,7 +30,8 @@ st.dataframe(pairs[["drug_1", "drug_2", "pair_cases", "expected_pair_cases", "li
 st.markdown("#### Reactions disproportionately reported with a combination")
 drug = st.text_input("Contains drug (exact normalized name, optional)", key="c_drug")
 only = st.toggle("Potential signals only", value=True)
-sig = df(store.combinations(drug or None, "POTENTIAL_SIGNAL" if only else None, 300))
+unreliable = st.toggle("Include unreliable pairs", value=False, help="Few background cases, or seen mostly in reports that list more than 5 drugs")
+sig = df(store.combinations(drug or None, "POTENTIAL_SIGNAL" if only else None, 300, unreliable))
 if sig.empty:
     st.info("No combination-reaction pairs match.")
 else:

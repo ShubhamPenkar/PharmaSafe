@@ -74,8 +74,8 @@ export const fetchTrends = async (drug = null, reaction = null) => {
   return res.data;
 };
 
-export const fetchCombinations = async (drug = null, status = 'POTENTIAL_SIGNAL', limit = 100) => {
-  const params = { limit };
+export const fetchCombinations = async (drug = null, status = 'POTENTIAL_SIGNAL', limit = 100, includeUnreliable = false) => {
+  const params = { limit, include_unreliable: includeUnreliable };
   if (drug) params.drug = drug;
   if (status && status !== 'All') params.status = status;
   const res = await api.get('/combinations', { params });

@@ -1,32 +1,43 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import DrugSearch from '../components/DrugSearch';
-import { Card, Empty, LoadError, Loading, Notice, Page, StatusBadges } from '../components/ui';
+import { Badge, Card, Empty, LoadError, Loading, Notice, Page, StatusBadges } from '../components/ui';
 import { fetchCombinations } from '../api/client';
 import { expected, num, ratio, useAsync } from '../lib';
 
 export default function DrugCombinations() {
   const [drug, setDrug] = useState(null);
-  const { data, loading, error, reload } = useAsync(() => fetchCombinations(drug, 'POTENTIAL_SIGNAL', 100), [drug]);
+  const [reliable, setReliable] = useState(true);
+  const { data, loading, error, reload } = useAsync(() => fetchCombinations(drug, 'POTENTIAL_SIGNAL', 100, !reliable), [drug, reliable]);
+  // Null when the data was built before the pipeline counted short reports
+  const mostlyLong = (s) => s.short_report_cases != null && s.short_report_cases * 2 < s.observed_cases;
   return (
     <Page
       title="Combinations" intro="Drugs reported in the same case, counting primary and secondary suspects."
       actions={drug ? <button className="btn" onClick={() => setDrug(null)}>{drug} <X className="w-4 h-4" aria-label="Clear drug" /></button> : <DrugSearch onSelect={setDrug} placeholder="Filter reactions by drug" />}
     >
       <Notice kind="warn">Two drugs in one report does not mean they interact. Many pairs are standard treatment given together, or the same patient reported several times.</Notice>
-      {error ? <Card><LoadError error={error} onRetry={reload} /></Card> : !data ? <Card><Loading label="Loading combinations, this takes a few seconds" /></Card> : (
+      {error ? <Card><LoadError error={error} onRetry={reload} /></Card> : !data ? <Card><Loading label="Loading combinations" /></Card> : (
         <div className={`space-y-6 ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
-          <Card title={drug ? `Reactions reported with ${drug} and another drug` : 'Reactions reported with a drug pair'} note="Top 100 flagged, ranked by the lower limit of the ROR." flush>
-            {!data.signals.length ? <Empty>No flagged reactions for this combination.</Empty> : (
+          <Card title={drug ? `Reactions reported with ${drug} and another drug` : 'Reactions reported with a drug pair'} note="Top 100 flagged, ranked by the lower limit of the ROR." flush
+            actions={(
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="checkbox" className="w-4 h-4 accent-[rgb(var(--accent))]" checked={reliable} onChange={(e) => setReliable(e.target.checked)} /> Hide unreliable pairs
+              </label>
+            )}>
+            <p className="px-4 pb-3 text-sm text-muted">
+              Short reports list 5 drugs or fewer. A pair seen mostly in longer reports is unreliable: one patient with 20 drugs, reported again and again, creates hundreds of pairs.
+            </p>
+            {!data.signals.length ? <Empty>{reliable ? 'No reliable flagged reactions. Untick the box to see the rest.' : 'No flagged reactions for this combination.'}</Empty> : (
               <div className="overflow-auto max-h-[34rem]">
                 <table className="data-table">
-                  <thead><tr><th>Drug pair</th><th>Reaction</th><th className="num">Cases</th><th className="num">Expected</th><th className="num">ROR</th><th>Status</th></tr></thead>
+                  <thead><tr><th>Drug pair</th><th>Reaction</th><th className="num">Cases</th><th className="num">In short reports</th><th className="num">Expected</th><th className="num">ROR</th><th>Status</th></tr></thead>
                   <tbody>
                     {data.signals.map((s) => (
                       <tr key={`${s.drug_1}|${s.drug_2}|${s.reaction_term}`}>
                         <td className="font-medium">{s.drug_1} + {s.drug_2}</td><td>{s.reaction_term}</td>
-                        <td className="num">{num(s.observed_cases)}</td><td className="num text-muted">{expected(s.expected_cases)}</td>
-                        <td className="num" title={num(s.ROR, 2)}>{ratio(s.ROR)}</td><td><StatusBadges signal={s} /></td>
+                        <td className="num">{num(s.observed_cases)}</td><td className="num">{num(s.short_report_cases)}</td><td className="num text-muted">{expected(s.expected_cases)}</td>
+                        <td className="num" title={num(s.ROR, 2)}>{ratio(s.ROR)}</td><td><span className="inline-flex flex-wrap gap-1"><StatusBadges signal={s} />{mostlyLong(s) && <Badge kind="warn">Mostly long reports</Badge>}</span></td>
                       </tr>
                     ))}
                   </tbody>
