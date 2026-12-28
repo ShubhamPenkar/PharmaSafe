@@ -4,7 +4,7 @@ import IntervalPlot from './IntervalPlot';
 import { DotFigure, timesUsual } from './Compare';
 import { Loading, LoadError, Notice, StatusBadges } from './ui';
 import { fetchSignalDetail } from '../api/client';
-import { download, hasWeakBackground, num, term, timesExpected, useAsync } from '../lib';
+import { download, hasWeakBackground, labelUrl, num, reportingCaution, term, timesExpected, useAsync } from '../lib';
 import { effectName, plainEffect } from '../plain';
 
 function report({ signal: s, explanation: e }) {
@@ -18,6 +18,8 @@ function report({ signal: s, explanation: e }) {
     `- PRR: ${f(s.PRR)} (95% CI ${f(s.PRR_CI_lower)} to ${f(s.PRR_CI_upper)})`,
     `- Chi-square (Yates): ${f(s.chi2_yates)}`,
     ...(hasWeakBackground(s) ? [`- Caution: only ${s.c} cases report this reaction without the drug, so the ratios are unstable.`] : []),
+    ...(reportingCaution(s) ? [`- Caution: ${reportingCaution(s).facts} News, lawsuits or a recall can raise the number of reports.`] : []),
+    ...(s.label_id ? [`- Named on the official US label: ${labelUrl(s.label_id)}`] : []),
     ...(s.treated_illness ? ['- Caution: many reports give this as the reason for taking the drug, so it may not be a side effect.'] : []),
     '', '## How cases were counted', ...e.counting_rules.map((x) => `- ${x}`),
     '', '## What this cannot establish', ...e.cannot_establish.map((x) => `- ${x}`),
@@ -49,7 +51,7 @@ export default function SignalDrawer({ pair, rolePolicy, onClose, onOpenDrug }) 
   const onKeyDown = (e) => {
     if (e.key === 'Escape') onClose();
     if (e.key !== 'Tab') return;
-    const items = [...panel.current.querySelectorAll('button, summary')];
+    const items = [...panel.current.querySelectorAll('button, summary, a[href]')];
     const edge = e.shiftKey ? items[0] : items[items.length - 1];
     if (document.activeElement === edge || document.activeElement === panel.current) {
       e.preventDefault(); (e.shiftKey ? items[items.length - 1] : items[0]).focus();
@@ -81,6 +83,8 @@ export default function SignalDrawer({ pair, rolePolicy, onClose, onOpenDrug }) 
                 <div className="mt-6"><DotFigure signal={s} name={drug} /></div>
               </section>
               {hasWeakBackground(s) && <Notice kind="warn">Almost nobody reported this with other drugs, so this comparison is not reliable.</Notice>}
+              {reportingCaution(s) && <Notice kind="warn"><b className="font-semibold">Be careful with this number.</b> {reportingCaution(s).facts} News, lawsuits or a product recall can lead more people to report. The side effect could still be real.</Notice>}
+              {s.label_id && <Notice>The official US leaflet for {drug} names this problem. <a className="link" href={labelUrl(s.label_id)} target="_blank" rel="noreferrer">Read the leaflet</a></Notice>}
               {s.treated_illness && <Notice>Many people take {drug} for this, according to the same reports. It may be the reason they took the drug, not a side effect.</Notice>}
               {!s.stands_out && !hasWeakBackground(s) && timesExpected(s) >= 1.5 && <Notice>This is above usual, but not by enough for us to say it stands out. It could still be a real side effect.</Notice>}
               <section>

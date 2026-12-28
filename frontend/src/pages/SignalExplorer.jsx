@@ -6,13 +6,13 @@ import SignalTable, { drugLabel } from '../components/SignalTable';
 import RolePolicy from '../components/RolePolicy';
 import { Card, Empty, LoadError, Loading, Page, Segmented, Toggle } from '../components/ui';
 import { fetchSignals } from '../api/client';
-import { download, errorText, MIN_BACKGROUND, num, term, useAsync } from '../lib';
+import { reportingCaution, download, errorText, MIN_BACKGROUND, num, term, useAsync } from '../lib';
 import { effectName, plainEffect } from '../plain';
 
 const PAGE_SIZE = 25;
 const DEFAULTS = { drug: '', reaction: '', issues: false, minCases: '100', status: 'STANDS_OUT', sortBy: 'observed_cases', stable: true };
 const EVERYDAY = ['ALOPECIA', 'WEIGHT INCREASED', 'WEIGHT DECREASED', 'INSOMNIA', 'HEADACHE', 'PRURITUS', 'ARTHRALGIA', 'MYALGIA', 'DEPRESSION', 'MEMORY IMPAIRMENT', 'HYPERTENSION', 'VISION BLURRED'];
-const CSV_COLUMNS = ['drug_name', 'reaction_term', 'observed_cases', 'expected_cases', 'background_cases', 'ROR', 'ROR_CI_lower', 'ROR_CI_upper', 'PRR', 'chi2_yates', 'screening_status', 'stands_out', 'treated_illness'];
+const CSV_COLUMNS = ['drug_name', 'reaction_term', 'observed_cases', 'expected_cases', 'background_cases', 'ROR', 'ROR_CI_lower', 'ROR_CI_upper', 'PRR', 'chi2_yates', 'screening_status', 'stands_out', 'treated_illness', 'label_id', 'caution'];
 
 const Field = ({ label, children }) => <label className="block text-sm text-muted min-w-0"><span className="block mb-1.5">{label}</span>{children}</label>;
 
@@ -41,7 +41,7 @@ function Explorer({ effect, rolePolicy, onRolePolicy, darkMode, onOpenSignal, na
     setExportState('working');
     try {
       const { items: rows } = await fetchSignals({ ...query, limit: 1000 });
-      const csv = [CSV_COLUMNS.join(','), ...rows.map((r) => CSV_COLUMNS.map((c) => (typeof r[c] === 'string' ? `"${r[c].replace(/"/g, '""')}"` : r[c] ?? '')).join(','))].join('\n');
+      const csv = [CSV_COLUMNS.join(','), ...rows.map((x) => ({ ...x, caution: reportingCaution(x)?.facts })).map((r) => CSV_COLUMNS.map((c) => (typeof r[c] === 'string' ? `"${r[c].replace(/"/g, '""')}"` : r[c] ?? '')).join(','))].join('\n');
       download(`pharmasafe_signals_${rolePolicy}.csv`, csv, 'text/csv');
       setExportState(null);
     } catch (err) { setExportState(errorText(err)); }

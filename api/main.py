@@ -80,6 +80,11 @@ def search_drugs(store: Store, q: Annotated[str, Query(min_length=2, description
     return {"query": q, "items": store.search_drugs(q, limit)}
 
 
+@app.get("/brands")
+def search_brands(store: Store, q: Annotated[str, Query(min_length=2, description="brand name on an Indian pack")], limit: Annotated[int, Query(ge=1, le=20)] = 4):
+    return {"query": q, "items": store.search_brands(q, limit)}
+
+
 @app.get("/drugs/{drug_id}")
 def drug(store: Store, drug_id: str, role_policy: RolePolicy = "primary", top_reactions: Annotated[int, Query(ge=1, le=200)] = 25):
     detail = store.drug_detail(drug_id, role_policy)
@@ -87,6 +92,19 @@ def drug(store: Store, drug_id: str, role_policy: RolePolicy = "primary", top_re
         raise HTTPException(status_code=404, detail=f"Drug '{drug_id}' not found; use /drugs?q= to search")
     detail["reactions"] = store.signals(role_policy, drug=drug_id, status=None, exact=True, sort_by="observed_cases", limit=top_reactions)["items"]
     return detail
+
+
+@app.get("/conditions")
+def conditions(store: Store):
+    return {"items": store.conditions()}
+
+
+@app.get("/conditions/{condition_id}")
+def condition(store: Store, condition_id: str):
+    found = store.condition(condition_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail=f"Condition '{condition_id}' not found; see /conditions")
+    return found
 
 
 @app.get("/reactions")

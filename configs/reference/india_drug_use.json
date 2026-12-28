@@ -1,0 +1,669 @@
+{
+ "checked": "2026-12-28",
+ "essential_list": {
+  "name": "National List of Essential Medicines 2022",
+  "url": "https://www.cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadPublic_NoticesFiles/reportnlem2022.pdf"
+ },
+ "conditions": [
+  {
+   "id": "high-blood-pressure",
+   "name": "High blood pressure",
+   "also": [
+    "hypertension",
+    "bp"
+   ],
+   "drugs": [
+    {
+     "parts": [
+      "TELMISARTAN"
+     ],
+     "brand": "Telma",
+     "share": null,
+     "share_of": null,
+     "finding": "Most prescribed on its own",
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "AMLODIPINE",
+      "TELMISARTAN"
+     ],
+     "brand": "Telma AM",
+     "share": null,
+     "share_of": null,
+     "finding": "Most prescribed combination",
+     "essential": false,
+     "note": "Both drugs are on the essential medicines list separately."
+    },
+    {
+     "parts": [
+      "AMLODIPINE"
+     ],
+     "brand": "Amlong",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "RAMIPRIL"
+     ],
+     "brand": "Cardace",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "ENALAPRIL"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "HYDROCHLOROTHIAZIDE"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "LABETALOL"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    }
+   ],
+   "studies": [
+    {
+     "text": "RECORD, a study of 2,000 patients at five Indian centres, published in 2023. The order is for people newly diagnosed.",
+     "url": "https://doi.org/10.59556/japi.71.0399",
+     "limits": "Several authors work for Glenmark, which makes medicines. We show no percentages because the summary we could read does not say clearly what they are a share of."
+    }
+   ]
+  },
+  {
+   "id": "type-2-diabetes",
+   "name": "Type 2 diabetes",
+   "also": [
+    "diabetes",
+    "high blood sugar",
+    "sugar"
+   ],
+   "drugs": [
+    {
+     "parts": [
+      "METFORMIN"
+     ],
+     "brand": "Glycomet",
+     "share": 95,
+     "share_of": "of prescriptions at one hospital",
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "GLIMEPIRIDE"
+     ],
+     "brand": "Amaryl",
+     "share": null,
+     "share_of": null,
+     "finding": "Most often added to metformin",
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "TENELIGLIPTIN"
+     ],
+     "brand": "Ziten",
+     "share": null,
+     "share_of": null,
+     "finding": "Most prescribed drug of its type (gliptins)",
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "INSULIN GLARGINE"
+     ],
+     "brand": "Lantus",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "INSULIN HUMAN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    }
+   ],
+   "studies": [
+    {
+     "text": "336 prescriptions at the diabetes clinic of AIIMS Bhopal, published in 2021.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8142908/",
+     "limits": "One hospital, so other places may differ."
+    },
+    {
+     "text": "LANDMARC, 6,236 people across India, published in 2021: 93% took a drug from metformin's group and 76% one from glimepiride's group.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8279635/",
+     "limits": "Everyone in it already took at least two diabetes drugs. Paid for by Sanofi, which makes diabetes medicines."
+    }
+   ]
+  },
+  {
+   "id": "high-cholesterol",
+   "name": "High cholesterol",
+   "also": [
+    "cholesterol",
+    "hyperlipidemia"
+   ],
+   "drugs": [
+    {
+     "parts": [
+      "ATORVASTATIN"
+     ],
+     "brand": "Atorva",
+     "share": 74.1,
+     "share_of": "of statin prescriptions",
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "ROSUVASTATIN"
+     ],
+     "brand": "Rosuvas",
+     "share": 22.9,
+     "share_of": "of statin prescriptions",
+     "finding": null,
+     "essential": false,
+     "note": null
+    }
+   ],
+   "studies": [
+    {
+     "text": "India Heart Watch-2, 4,802 people prescribed a statin at nine Indian centres, published in 2016.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5013346/",
+     "limits": "All of them had type 2 diabetes. It is about ten years old, so use may have changed."
+    }
+   ]
+  },
+  {
+   "id": "asthma",
+   "name": "Asthma",
+   "also": [
+    "breathing trouble"
+   ],
+   "drugs": [
+    {
+     "parts": [
+      "BUDESONIDE",
+      "FORMOTEROL"
+     ],
+     "brand": "Foracort",
+     "share": null,
+     "share_of": null,
+     "finding": "A type of inhaler that 93% were prescribed",
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "ALBUTEROL"
+     ],
+     "brand": "Asthalin",
+     "share": null,
+     "share_of": null,
+     "finding": "A type of inhaler that 49% were prescribed",
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "BUDESONIDE"
+     ],
+     "brand": "Budecort",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "MONTELUKAST"
+     ],
+     "brand": "Montair",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "TIOTROPIUM"
+     ],
+     "brand": "Tiova",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "IPRATROPIUM"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    }
+   ],
+   "studies": [
+    {
+     "text": "The Indian part of SABINA III, 510 patients, published in 2023: 93% were prescribed an inhaler combining a steroid with a long-acting reliever, and 49% a quick-relief inhaler.",
+     "url": "https://doi.org/10.1080/02770903.2022.2147079",
+     "limits": "It reports types of inhaler, not single drugs. All patients saw specialists, and most had moderate or severe asthma."
+    }
+   ]
+  },
+  {
+   "id": "depression",
+   "name": "Depression",
+   "also": [],
+   "drugs": [
+    {
+     "parts": [
+      "ESCITALOPRAM"
+     ],
+     "brand": "Nexito",
+     "share": 40,
+     "share_of": "of prescriptions",
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "SERTRALINE"
+     ],
+     "brand": "Daxid",
+     "share": 17.6,
+     "share_of": "of prescriptions",
+     "finding": null,
+     "essential": false,
+     "note": null
+    },
+    {
+     "parts": [
+      "FLUOXETINE"
+     ],
+     "brand": "Fludac",
+     "share": 16.3,
+     "share_of": "of prescriptions",
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "AMITRIPTYLINE"
+     ],
+     "brand": "Tryptomer",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    }
+   ],
+   "studies": [
+    {
+     "text": "Indian Psychiatric Society study, 706 people with a first episode of depression, published in 2013.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3574454/",
+     "limits": "It is more than ten years old, so use may have changed."
+    }
+   ]
+  },
+  {
+   "id": "anxiety",
+   "name": "Anxiety",
+   "also": [
+    "anxiety disorder",
+    "panic"
+   ],
+   "drugs": [
+    {
+     "parts": [
+      "ESCITALOPRAM"
+     ],
+     "brand": "Nexito",
+     "share": null,
+     "share_of": null,
+     "finding": "Most prescribed antidepressant for anxiety",
+     "essential": false,
+     "note": "It is on the essential medicines list for depression."
+    },
+    {
+     "parts": [
+      "PAROXETINE"
+     ],
+     "brand": "Paxidep",
+     "share": null,
+     "share_of": null,
+     "finding": "Second most prescribed antidepressant for anxiety",
+     "essential": false,
+     "note": null
+    },
+    {
+     "parts": [
+      "CLONAZEPAM"
+     ],
+     "brand": "Clonotril",
+     "share": null,
+     "share_of": null,
+     "finding": "Prescribed to about half of people with anxiety",
+     "essential": true,
+     "note": "It can cause dependence, so it needs a doctor's supervision."
+    }
+   ],
+   "studies": [
+    {
+     "text": "312 people taking antidepressants at five Indian hospitals, published in 2016. 74 of them had anxiety.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4928559/",
+     "limits": "A small group."
+    },
+    {
+     "text": "Indian Psychiatric Society study of 4,480 patients at 11 centres, published in 2014 (the clonazepam finding).",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4181180/",
+     "limits": "It is more than ten years old, so use may have changed."
+    }
+   ]
+  },
+  {
+   "id": "migraine",
+   "name": "Migraine",
+   "also": [],
+   "drugs": [
+    {
+     "parts": [
+      "VALPROIC ACID"
+     ],
+     "brand": "Encorate",
+     "share": 13.3,
+     "share_of": "of patients, to prevent attacks",
+     "finding": null,
+     "essential": false,
+     "note": "It can seriously harm an unborn baby. Anyone who is or could become pregnant should talk to a doctor about it."
+    },
+    {
+     "parts": [
+      "AMITRIPTYLINE"
+     ],
+     "brand": "Tryptomer",
+     "share": 8.2,
+     "share_of": "of patients, to prevent attacks",
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "PROPRANOLOL"
+     ],
+     "brand": "Ciplar",
+     "share": 6.8,
+     "share_of": "of patients, to prevent attacks",
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "FLUNARIZINE"
+     ],
+     "brand": "Sibelium",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "SUMATRIPTAN"
+     ],
+     "brand": "Suminat",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "IBUPROFEN"
+     ],
+     "brand": "Brufen",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "ACETAMINOPHEN"
+     ],
+     "brand": "Dolo 650",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "ASPIRIN"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    }
+   ],
+   "studies": [
+    {
+     "text": "400 patients at one Chennai hospital, published in 2024. For the attack itself, about 80% used painkillers such as aceclofenac or diclofenac.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11128265/",
+     "limits": "One hospital, so other places may differ."
+    }
+   ]
+  },
+  {
+   "id": "acid-reflux",
+   "name": "Acid reflux",
+   "also": [
+    "heartburn",
+    "gerd",
+    "acidity"
+   ],
+   "drugs": [
+    {
+     "parts": [
+      "RABEPRAZOLE"
+     ],
+     "brand": "Razo",
+     "share": 38.0,
+     "share_of": "of patients",
+     "finding": null,
+     "essential": false,
+     "note": null
+    },
+    {
+     "parts": [
+      "PANTOPRAZOLE"
+     ],
+     "brand": "Pan",
+     "share": 36.6,
+     "share_of": "of patients",
+     "finding": null,
+     "essential": true,
+     "note": "The essential medicines list has only the injection, not the tablet."
+    },
+    {
+     "parts": [
+      "OMEPRAZOLE"
+     ],
+     "brand": "Omez",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    }
+   ],
+   "studies": [
+    {
+     "text": "Records of 5,205 patients at five Indian centres, published in 2025.",
+     "url": "https://doi.org/10.1007/s40801-025-00497-8",
+     "limits": "Paid for by Sun Pharma, which makes medicines for acid reflux."
+    }
+   ]
+  },
+  {
+   "id": "underactive-thyroid",
+   "name": "Underactive thyroid",
+   "also": [
+    "hypothyroidism",
+    "thyroid"
+   ],
+   "drugs": [
+    {
+     "parts": [
+      "LEVOTHYROXINE"
+     ],
+     "brand": "Thyronorm",
+     "share": null,
+     "share_of": null,
+     "finding": "The standard treatment",
+     "essential": true,
+     "note": null
+    }
+   ],
+   "studies": [
+    {
+     "text": "The Thyroid Registry, 1,500 newly diagnosed people at 33 Indian centres, published in 2017. It describes treatment with levothyroxine only.",
+     "url": "https://doi.org/10.4103/ijem.IJEM_387_16",
+     "limits": "One author worked for Abbott, which sells levothyroxine. It gives no figure for how many people took it."
+    }
+   ]
+  },
+  {
+   "id": "rheumatoid-arthritis",
+   "name": "Rheumatoid arthritis",
+   "also": [
+    "ra"
+   ],
+   "drugs": [
+    {
+     "parts": [
+      "METHOTREXATE"
+     ],
+     "brand": "Folitrax",
+     "share": 86,
+     "share_of": "of patients",
+     "finding": null,
+     "essential": true,
+     "note": "Usually taken once a week, not daily. Taking it daily by mistake can be deadly."
+    },
+    {
+     "parts": [
+      "HYDROXYCHLOROQUINE"
+     ],
+     "brand": "HCQS",
+     "share": 52,
+     "share_of": "of patients",
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "LEFLUNOMIDE"
+     ],
+     "brand": "Lefra",
+     "share": 37,
+     "share_of": "of patients",
+     "finding": null,
+     "essential": false,
+     "note": null
+    },
+    {
+     "parts": [
+      "SULFASALAZINE"
+     ],
+     "brand": "Saaz",
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    },
+    {
+     "parts": [
+      "AZATHIOPRINE"
+     ],
+     "brand": null,
+     "share": null,
+     "share_of": null,
+     "finding": null,
+     "essential": true,
+     "note": null
+    }
+   ],
+   "studies": [
+    {
+     "text": "3,550 patients at six Indian centres, published in 2024.",
+     "url": "https://doi.org/10.59556/japi.72.0756",
+     "limits": "Patients of specialist clinics. It counts only drugs that slow the disease, not painkillers."
+    }
+   ]
+  }
+ ]
+}

@@ -85,6 +85,12 @@ python scripts/run_full_pipeline.py --synthetic                            # iso
 python -m src.validation.performance_benchmark                             # Pandas vs PySpark benchmark → reports/performance_report.md
 ```
 
+`python scripts/build_reference_data.py` refreshes `configs/reference/drug_use_and_labels.json`, which powers the "Named on the official leaflet" label and the leaflet links on the Diseases page. It downloads openFDA drug labels, and the MEPS health survey to choose common drugs, into `data/reference_raw/` (about a minute once downloaded). The built file is committed, so this is optional.
+
+`configs/reference/india_drug_use.json` lists the drugs on the Diseases page. It is written by hand from Indian studies and the National List of Essential Medicines 2022. Each entry names its source, and a drug has a percentage only where a study states one clearly.
+
+`python scripts/build_india_brands.py` refreshes `configs/reference/india_brands.csv.gz`, which lets search find Indian brand names such as Dolo. The source is the [Indian Medicine Dataset](https://github.com/junioralive/Indian-Medicine-Dataset) (MIT licence, unofficial). It names at most two ingredients per product.
+
 Individual stages: `scripts/run_bronze_pipeline.py`, `run_silver_pipeline.py`, `run_gold_pipeline.py`. Completed Bronze quarters are skipped unless `--force` is given.
 
 ```bash

@@ -5,7 +5,7 @@ import SignalTable, { effectLabel } from '../components/SignalTable';
 import { BarList, Card, Empty, LoadError, Loading, Page, Segmented, shares, Toggle } from '../components/ui';
 import { fetchDrugDetail, fetchOverview } from '../api/client';
 import { num, OUTCOME_NAMES, quarterName, term, useAsync } from '../lib';
-import { drugInfo } from '../plain';
+import { drugInfo, indianName } from '../plain';
 
 const REACTION_LIMIT = 200;
 const FIRST_ROWS = 10;
@@ -71,7 +71,7 @@ function Profile({ drug, rolePolicy, onRolePolicy, onOpenSignal, expert, onExper
 
   const effects = d.reactions.filter((s) => !s.product_issue);
   const views = {
-    standouts: effects.filter((s) => s.stands_out).sort((a, b) => a.treated_illness - b.treated_illness || b.ROR_CI_lower - a.ROR_CI_lower),
+    standouts: effects.filter((s) => s.stands_out).sort((a, b) => a.treated_illness - b.treated_illness || !!a.reporting_pattern - !!b.reporting_pattern || b.ROR_CI_lower - a.ROR_CI_lower),
     all: effects,
     issues: d.reactions.filter((s) => s.product_issue),
   };
@@ -87,7 +87,7 @@ function Profile({ drug, rolePolicy, onRolePolicy, onOpenSignal, expert, onExper
   const byAge = [...d.age_bands].sort((a, b) => AGE_ORDER.indexOf(a.age_band) - AGE_ORDER.indexOf(b.age_band));
   return (
     <div className={loading ? 'opacity-60' : ''} aria-busy={loading}>
-      <Page title={name} intro={info ? `Sold as ${info.brands}. Used for ${info.use}.` : names.length ? `Also called ${names.slice(0, 3).map(term).join(', ')}` : null}>
+      <Page title={name} intro={info ? `${indianName(d.drug_key) ? `Called ${indianName(d.drug_key)} in India. ` : ''}Sold as ${info.brands}. Used for ${info.use}.` : indianName(d.drug_key) ? `Called ${indianName(d.drug_key)} in India.` : names.length ? `Also called ${names.slice(0, 3).map(term).join(', ')}` : null}>
         <p className="text-xl leading-relaxed max-w-3xl">
           <b className="font-semibold">{num(cases)} reports</b> name {name} {COUNTED[rolePolicy]}.{' '}
           {sideEffects > 0
@@ -101,13 +101,14 @@ function Profile({ drug, rolePolicy, onRolePolicy, onOpenSignal, expert, onExper
             <div className="px-5 pb-4">
               <Segmented label="What to show" options={[['standouts', 'Stands out'], ['all', 'Most common'], ['issues', 'Product problems']]} value={view} onChange={(v) => { setView(v); setAll(false); }} />
               <p className="mt-3 text-sm text-muted">
-                {{ standouts: `Problems reported at least 3 times as often with ${name}, even after allowing for chance. Clearest first.`, all: `Problems reported most often with ${name}, even if they are just as common with other drugs.`,
+                {{ standouts: `Problems reported at least 3 times as often with ${name}, even after allowing for chance. Clearest first${views.standouts.some((s) => s.reporting_pattern) ? ', with doubtful ones last' : ''}.`, all: `Problems reported most often with ${name}, even if they are just as common with other drugs.`,
                   issues: 'Trouble with taking, storing or using the product, such as missed doses.' }[view]}
               </p>
             </div>
             {!list.length ? <Empty>{EMPTY[view]}</Empty> : (
               <>
                 <SignalTable items={shown} label={effectLabel} heading={view === 'issues' ? 'Problem' : 'Side effect'} onSelect={(s) => onOpenSignal(s, rolePolicy)} expert={expert} />
+                {list.some((s) => s.label_id) && <p className="px-5 py-4 border-t border-line text-sm text-muted">No leaflet label only means we did not find a match. The leaflet may use other words, so it does not mean the problem is new.</p>}
                 {list.length > FIRST_ROWS && <div className="px-5 py-4 border-t border-line"><button className="link text-sm" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${num(list.length)}`}</button></div>}
               </>
             )}

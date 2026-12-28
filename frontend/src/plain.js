@@ -126,4 +126,10 @@ const INFO = Object.fromEntries(DRUGS.trim().split('\n').map((line) => {
   return [name, { brands, use }];
 }));
 
+// The name people in India know, where the US data uses another. Keep in step with src/reference/indian_names.py
+const INDIAN = { ACETAMINOPHEN: 'paracetamol', ALBUTEROL: 'salbutamol', LEVALBUTEROL: 'levosalbutamol', LEVOTHYROXINE: 'thyroxine', RIFAMPIN: 'rifampicin', GLYBURIDE: 'glibenclamide', FUROSEMIDE: 'frusemide', CYCLOSPORINE: 'ciclosporin', MESALAMINE: 'mesalazine', NORETHINDRONE: 'norethisterone', EPINEPHRINE: 'adrenaline', NOREPINEPHRINE: 'noradrenaline', MEPERIDINE: 'pethidine', LIDOCAINE: 'lignocaine', NITROGLYCERIN: 'glyceryl trinitrate', PHENOBARBITAL: 'phenobarbitone', URSODIOL: 'ursodeoxycholic acid', TORSEMIDE: 'torasemide', SCOPOLAMINE: 'hyoscine', BUTYLSCOPOLAMINE: 'hyoscine butylbromide' };
+export const indianName = (name) => INDIAN[name] || null;
+/** "Acetaminophen (paracetamol)" */
+export const drugTitle = (name) => (INDIAN[name] ? `${term(name)} (${INDIAN[name]})` : term(name));
+
 export const drugInfo = (name) => INFO[name] || null;

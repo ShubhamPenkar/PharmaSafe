@@ -7,6 +7,7 @@ import { fetchHealth } from './api/client';
 
 const PAGES = [
   { id: 'overview', label: 'Home', view: lazy(() => import('./pages/Overview')) },
+  { id: 'conditions', label: 'Diseases', view: lazy(() => import('./pages/Conditions')) },
   { id: 'drugs', label: 'Drugs', view: lazy(() => import('./pages/DrugExplorer')) },
   { id: 'signals', label: 'Side effects', view: lazy(() => import('./pages/SignalExplorer')) },
   { id: 'combinations', label: 'Drug pairs', view: lazy(() => import('./pages/DrugCombinations')) },
@@ -66,6 +67,7 @@ export default function App() {
     try { localStorage.setItem('pharmasafe-expert', on ? '1' : '0'); } catch { /* not remembered */ }
   }, []);
   const openEffect = useCallback((name) => navigate('signals', name), [navigate]);
+  const openCondition = useCallback((id) => navigate('conditions', id), [navigate]);
   const openDrug = useCallback((drug) => { setPair(null); navigate('drugs', drug); }, [navigate]);
 
   // The evidence must use the same counting rule as the list it was opened from
@@ -93,7 +95,7 @@ export default function App() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            {route.page !== 'overview' && <DrugSearch className="hidden md:block w-72" onSelect={openDrug} onEffect={openEffect} />}
+            {route.page !== 'overview' && <DrugSearch className="hidden md:block w-64 xl:w-72" onSelect={openDrug} onEffect={openEffect} onCondition={openCondition} />}
             <button className="btn px-2.5 border-transparent" onClick={() => setDarkMode((d) => !d)} aria-label={darkMode ? 'Use light theme' : 'Use dark theme'}>
               {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>

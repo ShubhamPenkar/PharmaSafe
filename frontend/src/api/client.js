@@ -23,8 +23,23 @@ export const searchDrugs = async (query, limit = 25) => {
   return res.data;
 };
 
+export const searchBrands = async (query) => {
+  const res = await api.get('/brands', { params: { q: query } });
+  return res.data.items;
+};
+
 export const searchReactions = async (query, limit = 5) => {
   const res = await api.get('/reactions', { params: { q: query, limit } });
+  return res.data;
+};
+
+export const fetchConditions = async () => {
+  const res = await api.get('/conditions');
+  return res.data.items;
+};
+
+export const fetchCondition = async (id) => {
+  const res = await api.get(`/conditions/${encodeURIComponent(id)}`);
   return res.data;
 };
 

@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import DrugSearch from '../components/DrugSearch';
 import { DotFigure, timesUsual } from '../components/Compare';
 import { BarList, Card, LoadError, Loading } from '../components/ui';
-import { fetchOverview, fetchSignalDetail } from '../api/client';
+import { fetchConditions, fetchOverview, fetchSignalDetail } from '../api/client';
 import { num, quarterRange, term, timesExpected, useAsync } from '../lib';
 import { drugInfo, effectName } from '../plain';
 
@@ -32,6 +32,7 @@ function Example({ onOpen }) {
 
 export default function Overview({ navigate, onOpenSignal }) {
   const { data: d, error, reload } = useAsync(() => fetchOverview(), []);
+  const { data: conditions } = useAsync(() => fetchConditions().catch(() => []), []);
   if (error) return <LoadError error={error} onRetry={reload} />;
   if (!d) return <Loading />;
   const openDrug = (drug) => navigate('drugs', drug);
@@ -44,13 +45,22 @@ export default function Overview({ navigate, onOpenSignal }) {
           <div>
             <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">What side effects do people report?</h1>
             <p className="mt-4 text-lg text-hero-muted max-w-xl">Look up a medicine to see which problems come up more than usual, based on {num(d.unique_cases / 1e6, 1)} million reports sent to the FDA, the US drug safety agency.</p>
-            <DrugSearch large className="w-full max-w-xl mt-8" onSelect={openDrug} onEffect={openEffect} placeholder="Try Lipitor, Ozempic or hair loss" />
+            <DrugSearch large className="w-full max-w-xl mt-8" onSelect={openDrug} onEffect={openEffect} onCondition={(id) => navigate('conditions', id)} placeholder="Try Dolo, asthma or hair loss" />
           </div>
           <Example onOpen={onOpenSignal} />
         </div>
       </section>
 
       <div className="wrap py-10 lg:py-14 space-y-12">
+        {conditions?.length > 0 && (
+          <section>
+            <h2 className="text-2xl font-bold tracking-tight">Start from a disease</h2>
+            <p className="mt-1 text-muted">See which drugs people commonly use for it.</p>
+            <ul className="flex flex-wrap gap-2 mt-5">
+              {conditions.map((c) => <li key={c.id}><button className="btn rounded-full" onClick={() => navigate('conditions', c.id)}>{c.name}</button></li>)}
+            </ul>
+          </section>
+        )}
         <section>
           <h2 className="text-2xl font-bold tracking-tight">Drugs people report on most</h2>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">

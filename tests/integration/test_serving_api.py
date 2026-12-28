@@ -1,5 +1,7 @@
 """GoldStore and the FastAPI app over the synthetic Gold layer (isolated temp directory)."""
 
+import gzip
+import json
 import re
 
 import pyarrow as pa
@@ -180,3 +182,104 @@ def test_older_gold_without_reasons_still_works(small_store, tmp_path):
     (tmp_path / "latest/drug_indications/p.parquet").unlink()
     (tmp_path / "latest/drug_indications").rmdir()
     assert not any(r["treated_illness"] for r in small_store.signals(status=None)["items"])
+
+
+@pytest.fixture()
+def reference_store(small_store, tmp_path):
+    pq.write_table(pa.Table.from_pylist([{"drug_key": "D", "cases_ps": 40}]), tmp_path / "latest/drug_summary")
+    path = tmp_path / "reference.json"
+    path.write_text(json.dumps({
+        "label_effects": {"D": {"label_id": "abc", "terms": ["CLEAR"]}}, "india_leaflets": {"x": {"D": {"on_label": True, "label_id": "abc"}}}}))
+    use = tmp_path / "use.json"
+    use.write_text(json.dumps({"essential_list": {"name": "L", "url": "u"}, "conditions": [{"id": "x", "name": "X", "also": [], "studies": [], "drugs": [
+        {"parts": ["D"], "share": 60.0}, {"parts": ["D", "UNSEEN"], "share": None}]}]}))
+    return GoldStore(tmp_path, reference_file=path, drug_use_file=use)
+
+
+def test_label_match_is_only_claimed_when_found(reference_store):
+    labels = {r["reaction_term"]: r["label_id"] for r in reference_store.signals(status=None)["items"]}
+    assert labels.pop("CLEAR") == "abc" and set(labels.values()) == {None}
+
+
+def test_condition_lists_drugs_with_their_side_effects(reference_store):
+    app.state.store = reference_store
+    try:
+        c = TestClient(app)
+        assert c.get("/conditions").json()["items"][0]["top_drugs"] == [["D"], ["D", "UNSEEN"]]
+        single, combined = c.get("/conditions/x").json()["drugs"]
+        assert single["reports"] == {"D": 40} and "CLEAR" in single["standouts"]
+        assert not {"ECZEMA", "DRUG ABUSE", "LOW_RATIO"} & set(single["standouts"])   # the illness, misuse, below the bar
+        assert (single["label_id"], combined["label_id"]) == ("abc", None)
+        assert combined["reports"] == {"D": 40, "UNSEEN": None} and combined["standouts"] == []
+        assert c.get("/conditions/nope").status_code == 404
+    finally:
+        app.state.store = None
+
+
+def test_store_works_without_reference_data(small_store, tmp_path):
+    s = GoldStore(tmp_path, reference_file=tmp_path / "missing.json", drug_use_file=tmp_path / "missing.json")
+    assert s.conditions() == [] and s.condition("asthma") is None
+    assert not any(r["label_id"] for r in s.signals(status=None)["items"])
+
+
+@pytest.fixture()
+def brand_store(tmp_path):
+    (tmp_path / "latest").mkdir()
+    (tmp_path / "latest/gold_metrics.json").write_text("{}")
+    drugs = {"ACETAMINOPHEN": 900, "PARACETAMOL": 4, "TRAMADOL": 50, "NIMESULIDE": 20}
+    pq.write_table(pa.Table.from_pylist([{"drug_key": k, "cases_any_role": n} for k, n in drugs.items()]), tmp_path / "latest/drug_summary")
+    pq.write_table(pa.Table.from_pylist([{"drug_key": "PARACETAMOL", "reported_name": "PARACETAMOL", "cases": 4}]), tmp_path / "latest/drug_name_index")
+    path = tmp_path / "brands.csv.gz"
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        f.write("brand,products,ingredients,drug_keys\nDOLO,9,Paracetamol,ACETAMINOPHEN\nDOLO,1,Nimesulide,NIMESULIDE\n"
+                "DOLO T,2,Paracetamol|Tramadol,ACETAMINOPHEN|TRAMADOL\nDOLOMIX,3,Unknownol|Tramadol,|TRAMADOL\nPARACETAMOL,5,Paracetamol,ACETAMINOPHEN\n")
+    return GoldStore(tmp_path, brands_file=path)
+
+
+def test_indian_brand_search(brand_store):
+    first, *others = brand_store.search_brands("Dolo 650 tablet")
+    assert first == {"brand": "DOLO", "exact": True, "ingredients": [{"name": "Paracetamol", "drug_key": "ACETAMINOPHEN", "reports": 900}]}
+    assert [b["brand"] for b in others] == ["DOLO T", "DOLOMIX"]   # the one-off DOLO with another ingredient is left out
+    assert others[1]["ingredients"][0] == {"name": "Unknownol", "drug_key": None, "reports": 0}
+    assert brand_store.search_brands("do") == [] and brand_store.search_brands("zzz") == []
+    assert brand_store.search_brands("paracetamol") == []          # an ingredient, not a brand
+
+
+def test_indian_ingredient_name_leads_to_the_us_one(brand_store):
+    top = brand_store.search_drugs("paracetamol")[0]
+    assert (top["drug_key"], top["matched_reported_name"], top["other_name"]) == ("ACETAMINOPHEN", "PARACETAMOL", True)
+    assert not brand_store.search_drugs("acetaminophen")[0]["other_name"]
+
+
+def test_brand_search_without_the_list(brand_store, tmp_path):
+    assert GoldStore(tmp_path, brands_file=tmp_path / "missing.gz").search_brands("dolo") == []
+
+
+def test_lawyer_heavy_and_sudden_reports_are_marked(small_store, tmp_path):
+    def row(reaction, cases, lawyers, peak, others):
+        return {"drug_key": "D", "reaction_term": reaction, "cases": cases, "lawyer_cases": lawyers,
+                "peak_start": "2025Q3", "peak_end": "2025Q4", "peak_cases": peak, "other_peak_share": others}
+    assert not any(r["reporting_pattern"] for r in small_store.signals(status=None)["items"])   # no table, no marks
+    pq.write_table(pa.Table.from_pylist([
+        row("CLEAR", 100, 10, 30, 0.3), row("LOW_RATIO", 100, 0, 85, 0.3), row("ECZEMA", 100, 9, 69, 0.1),
+        row("DYSKINESIA", 100, 0, 80, 0.5), row("RARE_REASON", 49, 4, 49, 0.1)]), tmp_path / "latest/report_patterns")
+    marked = {r["reaction_term"]: r["reporting_pattern"] for r in GoldStore(tmp_path).signals(status=None)["items"]}
+    assert marked.pop("CLEAR") == {"lawyer_share": 0.1, "burst": None}
+    assert marked.pop("LOW_RATIO") == {"lawyer_share": None, "burst": {"share": 0.85, "start": "2025Q3", "end": "2025Q4"}}
+    # just under both limits; a drug whose other reports bunch too; too few cases for either rule
+    assert set(marked.values()) == {None}
+
+
+def test_report_patterns_are_built_by_the_pipeline(spark, tmp_path):
+    from src.analytics.gold_pipeline import GoldPipeline
+    quarters = ["2025Q1"] * 5 + ["2025Q2"] * 5 + ["2025Q3"] * 20 + ["2025Q4"] * 10
+    cases = [(i, q, "LW" if i < 4 else None) for i, q in enumerate(quarters)]
+    summary = spark.createDataFrame(cases, "caseid long, report_quarter string, occp_cod string")
+    drugs = spark.createDataFrame([(i, "D", True) for i in range(40)] + [(i, "OTHER", False) for i in range(40)], "caseid long, drug_key string, is_ps boolean")
+    reactions = spark.createDataFrame([(i, "X") for i in range(30)] + [(i, "RARE") for i in range(19)], "caseid long, pt string")
+    rows = GoldPipeline(spark=spark).build_report_patterns(drugs, reactions, summary, tmp_path).collect()
+    assert [r.asDict() for r in rows] == [{   # not RARE (under 20 cases) or OTHER (not the main suspect)
+        "drug_key": "D", "reaction_term": "X", "cases": 30, "lawyer_cases": 4, "peak_start": "2025Q2", "peak_end": "2025Q3",
+        "peak_cases": 25, "other_peak_share": 0.0}]
+    short = summary.filter("report_quarter < '2025Q3'")
+    assert GoldPipeline(spark=spark).build_report_patterns(drugs, reactions, short, tmp_path / "short").count() == 0

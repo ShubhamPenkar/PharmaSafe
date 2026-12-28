@@ -9,6 +9,7 @@ Builds, for one snapshot (the latest canonical view, or "as of" a source quarter
   drug_summary       drug-level case counts by role
   reaction_summary   reaction-level case counts
   drug_indications   reasons for use reported for each drug as primary suspect
+  report_patterns    who sent the reports of each drug-reaction pair, and how bunched in time they are
   quarterly_trends   case counts per report quarter (quarter of the canonical version)
   drug_event_counts  2x2 contingency counts per role policy
   safety_signals     ROR / PRR / CIs / screening per role policy
@@ -27,7 +28,7 @@ from typing import Any, Dict, Optional
 
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql.functions import (
-    array_contains, col, collect_set, explode, count, countDistinct, lit, max as spark_max, min as spark_min,
+    array_contains, col, collect_set, explode, count, countDistinct, greatest, lit, max as spark_max, min as spark_min,
     size, slice as spark_slice, sort_array, when, sum as spark_sum,
 )
 
@@ -46,6 +47,8 @@ from src.signal_detection.signal_engine import (
 logger = get_logger("PharmaSafe.Gold")
 
 MIN_INDICATION_CASES = 5
+MIN_PATTERN_CASES = 20        # fewer cases say little about who reports or when
+MIN_PATTERN_QUARTERS = 4      # with less history, half a year is most of the data
 # Placeholders that say no reason was given
 NO_REASON_GIVEN = ["PRODUCT USED FOR UNKNOWN INDICATION", "ILL-DEFINED DISORDER"]
 SERIOUS_OUTCOMES = ["DE", "LT", "HO", "DS", "CA", "RI", "OT"]
@@ -183,6 +186,7 @@ class GoldPipeline:
         self._build_drug_profiles(case_drug, case_summary, case_outcome, out_dir)
 
         self.build_drug_indications(canonical_keys, out_dir)
+        self.build_report_patterns(case_drug, case_reaction, case_summary, out_dir)
 
         signal_metrics = self._run_signals(case_drug, case_reaction, out_dir, snapshot)
 
@@ -222,6 +226,44 @@ class GoldPipeline:
         totals = given.groupBy("drug_key").agg(countDistinct("primaryid").alias("cases_with_reason"))
         counts = given.groupBy("drug_key", "indication").agg(count(lit(1)).alias("cases")).filter(col("cases") >= MIN_INDICATION_CASES)
         return self._write(counts.join(totals, on="drug_key").coalesce(1), out_dir, "drug_indications")
+
+    def build_report_patterns(self, case_drug: DataFrame, case_reaction: DataFrame, case_summary: DataFrame, out_dir: Path) -> DataFrame:
+        """
+        Per (drug as primary suspect, reaction): cases sent by lawyers, and the busiest two quarters in a row, with the
+        share of the drug's other cases that fall in the same two quarters. Lawsuits and news can raise both.
+        """
+        quarters = sorted(r[0] for r in case_summary.select("report_quarter").distinct().collect())
+        names = [f"q{i}" for i in range(len(quarters))]
+        in_quarter = [spark_sum((col("report_quarter") == q).cast("int")).alias(n) for q, n in zip(quarters, names)]
+        cases = (
+            case_drug.filter("is_ps").select("caseid", "drug_key")
+            .join(case_summary.select("caseid", "report_quarter", (col("occp_cod") == "LW").alias("lawyer")), on="caseid")
+        )
+        pairs = (
+            cases.join(case_reaction, on="caseid").groupBy("drug_key", col("pt").alias("reaction_term"))
+            .agg(count(lit(1)).alias("cases"), spark_sum(when(col("lawyer"), 1).otherwise(0)).alias("lawyer_cases"), *in_quarter)
+            .filter(col("cases") >= MIN_PATTERN_CASES)
+        )
+        keep = ["drug_key", "reaction_term", "cases", "lawyer_cases"]
+        if len(quarters) < MIN_PATTERN_QUARTERS:
+            empty = [lit(None).cast(t).alias(n) for n, t in (("peak_start", "string"), ("peak_end", "string"), ("peak_cases", "long"), ("other_peak_share", "double"))]
+            return self._write(pairs.select(*keep, *empty).coalesce(1), out_dir, "report_patterns")
+        drugs = cases.groupBy("drug_key").agg(count(lit(1)).alias("drug_cases"), *[c.alias(f"drug_q{i}") for i, c in enumerate(in_quarter)])
+        spans = range(len(quarters) - 1)
+        pairs = pairs.join(drugs, on="drug_key").withColumn("peak_cases", greatest(*[col(f"q{i}") + col(f"q{i + 1}") for i in spans]) if len(spans) > 1 else col("q0") + col("q1"))
+
+        def at_peak(value):   # the value for the first span that reaches the peak
+            out = None
+            for i in reversed(spans):
+                here = value(i)
+                out = here if out is None else when(col(f"q{i}") + col(f"q{i + 1}") == col("peak_cases"), here).otherwise(out)
+            return out
+        others = col("drug_cases") - col("cases")
+        return self._write(pairs.select(
+            *keep, at_peak(lambda i: lit(quarters[i])).alias("peak_start"), at_peak(lambda i: lit(quarters[i + 1])).alias("peak_end"),
+            col("peak_cases").cast("long").alias("peak_cases"),
+            when(others > 0, at_peak(lambda i: col(f"drug_q{i}") + col(f"drug_q{i + 1}") - col(f"q{i}") - col(f"q{i + 1}")) / others).alias("other_peak_share"),
+        ).coalesce(1), out_dir, "report_patterns")
 
     def _build_drug_profiles(self, case_drug: DataFrame, case_summary: DataFrame, case_outcome: DataFrame, out_dir: Path) -> None:
         """Per-drug outcome, demographic and quarterly profiles for each role policy (cases counted once)."""

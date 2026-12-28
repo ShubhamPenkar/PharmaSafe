@@ -1,8 +1,9 @@
 import React from 'react';
+import { AlertTriangle, Check } from 'lucide-react';
 import { Compare } from './Compare';
 import { Gap, GapAxis, GapLegend, scaleMax } from './Gap';
 import { Badge, StatusBadges } from './ui';
-import { expected, num, ratio, term } from '../lib';
+import { expected, num, ratio, reportingCaution, term } from '../lib';
 import { drugInfo, effectName, plainEffect } from '../plain';
 
 /** Everyday name first, with the medical one beside it when they differ. */
@@ -35,6 +36,7 @@ export default function SignalTable({ items, onSelect, label = effectAndDrug, he
         <tbody>
           {items.map((s) => {
             const { title, medical, sub } = label(s);
+            const caution = reportingCaution(s);
             return (
               <tr key={`${s.drug_1 || ''}|${s.drug_2 || s.drug_name}|${s.reaction_term}`} onClick={onSelect && (() => onSelect(s))} className={onSelect ? 'group cursor-pointer transition-colors hover:bg-sunken/60' : ''}>
                 <td className="[overflow-wrap:anywhere]">
@@ -44,6 +46,8 @@ export default function SignalTable({ items, onSelect, label = effectAndDrug, he
                   {sub && <span className="block text-muted mt-0.5">{sub}</span>}
                   {expert && medical && <span className="block text-muted mt-0.5">Medical term: {medical}</span>}
                   {s.treated_illness && <span className="block mt-1.5"><Badge title="Many reports give this as the reason for taking the drug">May be why people take it</Badge></span>}
+                  {caution && <span className="block mt-1.5"><Badge kind="warn" icon={AlertTriangle} title={`${s.drug_1 ? 'For one of these drugs on its own: ' : ''}${caution.facts}`}>{caution.tag}</Badge></span>}
+                  {s.label_id && <span className="block mt-1.5"><Badge kind="good" icon={Check} title="The drug's official leaflet names this problem">Named on the official leaflet</Badge></span>}
                   <span className="block sm:hidden text-muted mt-0.5">{num(s.observed_cases)} reports</span>
                 </td>
                 <td><Compare signal={s} /></td>

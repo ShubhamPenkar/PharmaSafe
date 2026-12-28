@@ -24,6 +24,26 @@ export const LIMITS = [
 export const isFlagged = (s) => s.screening_status === 'POTENTIAL_SIGNAL';
 export const hasWeakBackground = (s) => (s.background_cases ?? s.c) < MIN_BACKGROUND;
 
+const MONTHS = ['January', 'April', 'July', 'October', 'March', 'June', 'September', 'December'];
+/** Two quarters as months: "July to December 2025" */
+const months = (start, end) => {
+  const [y1, q1] = start.split('Q'); const [y2, q2] = end.split('Q');
+  return `${MONTHS[q1 - 1]}${y1 === y2 ? '' : ` ${y1}`} to ${MONTHS[+q2 + 3]} ${y2}`;
+};
+const percent = (share) => `${Math.round(share * 100)}%`;
+/** Why a pair's report count may be raised by something other than the drug, or null: a short tag and full sentences. */
+export function reportingCaution(s) {
+  const p = s.reporting_pattern;
+  if (!p) return null;
+  const facts = [
+    p.burst && `${percent(p.burst.share)} of these reports were sent or last updated in just six months, ${months(p.burst.start, p.burst.end)}.`,
+    p.lawyer_share && `${percent(p.lawyer_share)} came from lawyers. Across all reports it is under 1%.`,
+  ].filter(Boolean);
+  return { tag: p.burst ? (p.lawyer_share ? 'Sudden burst, many from lawyers' : 'Sudden burst of reports') : 'Many reports from lawyers', facts: facts.join(' ') };
+}
+
+export const labelUrl = (id) => `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${id}`;
+
 export const num = (v, digits = 0) =>
   v == null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 

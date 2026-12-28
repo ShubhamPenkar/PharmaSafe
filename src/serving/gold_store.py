@@ -5,6 +5,8 @@ loading multi-million-row tables. Nothing here recomputes statistics: every numb
 the Gold Parquet tables written by the pipeline.
 """
 
+import csv
+import gzip
 import json
 import re
 from pathlib import Path
@@ -14,8 +16,14 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
 
+from src.reference.indian_names import INGREDIENT_NAMES, brand_key
 from src.signal_detection.explain import explain_signal
 
+REFERENCE = Path(__file__).resolve().parents[2] / "configs/reference/drug_use_and_labels.json"
+# The illness getting worse or coming back: true of any drug that did not work, so not worth headlining
+COURSE_OF_ILLNESS = r"CONDITION AGGRAVATED|^DISEASE (PROGRESSION|RECURRENCE)$|^REBOUND EFFECT$|DRUG INEFFECTIVE"
+INDIA_DRUG_USE = REFERENCE.with_name("india_drug_use.json")
+INDIA_BRANDS = REFERENCE.with_name("india_brands.csv.gz")
 POLICIES = ["primary", "all_suspect", "all_reported"]
 SIGNAL_COLUMNS = [
     "drug_name", "reaction_term", "analysis_period", "role_policy", "observed_cases", "expected_cases", "background_cases",
@@ -31,6 +39,10 @@ STANDS_OUT = {"min_cases": 10, "min_ror_ci_lower": 3.0, "min_background": MIN_BA
 # test keeps real side effects that a few reports also enter as the reason, such as dyskinesia with levodopa.
 MIN_REASON_SHARE = 0.02
 MIN_REASON_TO_REACTION = 0.2
+# Reports that lawsuits or news may have raised. Lawyers send under 1% of all reports, so 10% is far from normal. A burst
+# is most of the reports in half a year, when the drug's other reports did not bunch the same way
+LAWYER_PATTERN = {"min_share": 0.10, "min_reports": 5}
+BURST_PATTERN = {"min_cases": 50, "min_share": 0.70, "min_times_other_reports": 2.0}
 # Harm from how a drug was taken is never treated as an illness the drug is for
 NEVER_ILLNESS = r"SUICID|OVERDOSE|POISON|ABUSE|MISUSE|TOXICITY|SELF-INJUR|WITHDRAWAL|DEPENDENCE|ADVERSE DRUG REACTION|\bDEATH\b"
 # Reaction terms about how a product was used, made or supplied, rather than what happened to a person's body
@@ -45,13 +57,21 @@ def _records(table: pa.Table) -> List[Dict[str, Any]]:
 
 class GoldStore:
 
-    def __init__(self, gold_root: Path, snapshot: str = "latest", reports_dir: Optional[Path] = None, silver_dir: Optional[Path] = None):
+    def __init__(self, gold_root: Path, snapshot: str = "latest", reports_dir: Optional[Path] = None, silver_dir: Optional[Path] = None,
+                 reference_file: Path = REFERENCE, brands_file: Path = INDIA_BRANDS, drug_use_file: Path = INDIA_DRUG_USE):
         self.base = Path(gold_root) / snapshot
         self.snapshot = snapshot
         self.reports_dir = Path(reports_dir) if reports_dir else None
         self.silver_dir = Path(silver_dir) if silver_dir else None
         self._metrics: Optional[Dict[str, Any]] = None
         self._reasons: Optional[Dict[tuple, tuple]] = None
+        self._patterns: Optional[Dict[tuple, Dict[str, Any]]] = None
+        self._brands_file, self._brands = Path(brands_file), None
+        # Which drugs India uses for each disease, written by hand from the sources it names
+        self.drug_use: Dict[str, Any] = json.loads(Path(drug_use_file).read_text(encoding="utf-8")) if Path(drug_use_file).exists() else {}
+        # Built by scripts/build_reference_data.py; without it there are no label matches
+        self.reference: Dict[str, Any] = json.loads(Path(reference_file).read_text(encoding="utf-8")) if Path(reference_file).exists() else {}
+        self._label_effects = {k: {**v, "terms": set(v["terms"])} for k, v in self.reference.get("label_effects", {}).items()}
         if not (self.base / "gold_metrics.json").exists():
             raise FileNotFoundError(f"No Gold snapshot at {self.base}. Run scripts/run_gold_pipeline.py first.")
 
@@ -126,17 +146,50 @@ class GoldStore:
             return []
         by_key = self.table("drug_summary", filter=pc.match_substring(pc.field("drug_key"), q))
         names = self.table("drug_name_index", filter=pc.match_substring(pc.field("reported_name"), q))
+        # An Indian ingredient name leads to the US one, which holds nearly all the reports (paracetamol: 44 against 130,000)
+        renamed = {us: name for name, us in INGREDIENT_NAMES.items() if len(q) >= 4 and name.startswith(q) and not us.startswith(q)}
         keys = {r["drug_key"]: r["cases_any_role"] for r in _records(by_key.select(["drug_key", "cases_any_role"]))}
         matched_via: Dict[str, str] = {}
         for r in sorted(_records(names), key=lambda r: -r["cases"]):
             matched_via.setdefault(r["drug_key"], r["reported_name"])
+        matched_via.update(renamed)
         missing = [k for k in matched_via if k not in keys]
         if missing:
             extra = self.table("drug_summary", columns=["drug_key", "cases_any_role"], filter=pc.field("drug_key").isin(missing))
             keys.update({r["drug_key"]: r["cases_any_role"] for r in _records(extra)})
-        out = [{"drug_key": k, "cases_any_role": n, "matched_reported_name": matched_via.get(k)} for k, n in keys.items()]
-        exact_first = sorted(out, key=lambda r: (r["drug_key"] != q, -r["cases_any_role"]))
+        out = [{"drug_key": k, "cases_any_role": n, "matched_reported_name": matched_via.get(k), "other_name": k in renamed} for k, n in keys.items()]
+        exact_first = sorted(out, key=lambda r: (not r["other_name"], r["drug_key"] != q, -r["cases_any_role"]))
         return exact_first[:limit]
+
+    def search_brands(self, query: str, limit: int = 4) -> List[Dict[str, Any]]:
+        """Indian brand names starting with the query: an exact brand first, then the ones with most products."""
+        q = brand_key(query)
+        if len(q) < 3:
+            return []
+        if self._brands is None:
+            self._brands = []
+            if self._brands_file.exists():
+                with gzip.open(self._brands_file, "rt", encoding="utf-8", newline="") as f:
+                    self._brands = [(r["brand"], int(r["products"]), tuple(zip(r["ingredients"].split("|"), r["drug_keys"].split("|")))) for r in csv.DictReader(f)]
+        # Products sold under the plain ingredient name are not a brand: the drug search already finds those
+        hits = [b for b in self._brands if b[0].startswith(q) and not any(b[0].startswith(n.upper()) for n, _ in b[2])]
+        exact = [b for b in hits if b[0] == q]
+        total = sum(b[1] for b in exact)
+        # One-off entries under a well-known brand name are usually another maker's product or a mistake
+        exact = [b for b in exact if b[1] >= 0.15 * total]
+        rest = [b for b in hits if b[0] != q]
+        ranked = sorted(exact, key=lambda b: -b[1]) + sorted(rest, key=lambda b: (not b[0].startswith(q + " "), -b[1], len(b[0])))
+        out, seen = [], set()
+        for brand, _, parts in ranked:
+            if parts not in seen and len(out) < limit:
+                seen.add(parts)
+                out.append({"brand": brand, "exact": brand == q, "ingredients": [{"name": n, "drug_key": k or None} for n, k in parts]})
+        reports = self.table("drug_summary", columns=["drug_key", "cases_any_role"], filter=pc.field("drug_key").isin(sorted({i["drug_key"] for b in out for i in b["ingredients"] if i["drug_key"]}))) if out else None
+        counts = {r["drug_key"]: r["cases_any_role"] for r in _records(reports)} if out else {}
+        for b in out:
+            for i in b["ingredients"]:
+                i["reports"] = counts.get(i["drug_key"], 0)
+        return out
 
     def drug_detail(self, drug_key: str, role_policy: str = "primary") -> Optional[Dict[str, Any]]:
         key = drug_key.upper()
@@ -178,11 +231,55 @@ class GoldStore:
         return bool(reason and reason[1] >= MIN_REASON_SHARE and reason[0] >= MIN_REASON_TO_REACTION * observed_cases
                     and not re.search(f"{NEVER_ILLNESS}|{PRODUCT_ISSUE}", reaction))
 
+    def reporting_pattern(self, drug: str, reaction: str) -> Optional[Dict[str, Any]]:
+        """Set when lawyers sent many of a pair's reports, or most came in one burst. Counted with the drug as main suspect."""
+        if self._patterns is None:   # absent from Gold built before this table existed
+            self._patterns = {}
+            for r in _records(self.table("report_patterns")) if self.exists("report_patterns") else []:
+                lawyers, peak = r["lawyer_cases"] / r["cases"], (r["peak_cases"] or 0) / r["cases"]
+                many_lawyers = lawyers >= LAWYER_PATTERN["min_share"] and r["lawyer_cases"] >= LAWYER_PATTERN["min_reports"]
+                burst = (r["cases"] >= BURST_PATTERN["min_cases"] and peak >= BURST_PATTERN["min_share"] and r["other_peak_share"] is not None
+                         and peak >= BURST_PATTERN["min_times_other_reports"] * r["other_peak_share"])
+                if many_lawyers or burst:
+                    self._patterns[(r["drug_key"], r["reaction_term"])] = {
+                        "lawyer_share": round(lawyers, 3) if many_lawyers else None,
+                        "burst": {"share": round(peak, 3), "start": r["peak_start"], "end": r["peak_end"]} if burst else None,
+                    }
+        return self._patterns.get((drug, reaction))
+
+    def label_id(self, drug: str, reaction: str) -> Optional[str]:
+        """The official label naming this reaction. None means no match was found, not that the label leaves it out."""
+        label = self._label_effects.get(drug)
+        return label["label_id"] if label and reaction in label["terms"] else None
+
+    def conditions(self) -> List[Dict[str, Any]]:
+        return [{"id": c["id"], "name": c["name"], "also": c["also"], "top_drugs": [d["parts"] for d in c["drugs"][:3]]}
+                for c in self.drug_use.get("conditions", [])]
+
+    def condition(self, condition_id: str) -> Optional[Dict[str, Any]]:
+        """The drugs used in India for one condition, with their US leaflets and the side effects that stand out for single-ingredient drugs."""
+        found = next((c for c in self.drug_use.get("conditions", []) if c["id"] == condition_id), None)
+        if found is None:
+            return None
+        parts = sorted({p for d in found["drugs"] for p in d["parts"]})
+        reports = {r["drug_key"]: r["cases_ps"] for r in _records(self.table("drug_summary", columns=["drug_key", "cases_ps"], filter=pc.field("drug_key").isin(parts)))}
+        drugs = []
+        for d in found["drugs"]:
+            strong = []
+            if len(d["parts"]) == 1:
+                items = self.signals(drug=d["parts"][0], exact=True, stands_out=True, exclude_product_issues=True, sort_by="observed_cases", limit=20)["items"]
+                strong = [r["reaction_term"] for r in items if not r["treated_illness"] and not r["reporting_pattern"] and not re.search(f"{NEVER_ILLNESS}|{COURSE_OF_ILLNESS}", r["reaction_term"])][:3]
+            leaflet = self.reference.get("india_leaflets", {}).get(condition_id, {}).get("+".join(d["parts"]), {})
+            drugs.append({**d, "on_label": leaflet.get("on_label"), "label_id": leaflet.get("label_id"), "reports": {p: reports.get(p) for p in d["parts"]}, "standouts": strong})
+        return {**found, "drugs": drugs, "essential_list": self.drug_use["essential_list"]}
+
     def _annotate(self, row: Dict[str, Any], role_policy: str) -> Dict[str, Any]:
         return {
             **row, "role_policy": role_policy,
             "product_issue": bool(re.search(PRODUCT_ISSUE, row["reaction_term"])),
             "treated_illness": self.treated_illness(row["drug_name"], row["reaction_term"], row["observed_cases"]),
+            "label_id": self.label_id(row["drug_name"], row["reaction_term"]),
+            "reporting_pattern": self.reporting_pattern(row["drug_name"], row["reaction_term"]),
             "stands_out": (row["screening_status"] == "POTENTIAL_SIGNAL" and row["observed_cases"] >= STANDS_OUT["min_cases"]
                            and row["ROR_CI_lower"] >= STANDS_OUT["min_ror_ci_lower"]
                            and row["background_cases"] >= STANDS_OUT["min_background"]),
@@ -275,7 +372,8 @@ class GoldStore:
             top = ranks.take(pc.select_k_unstable(ranks, limit, [("ROR_CI_lower", "descending")]))
             expr &= pc.field("ROR_CI_lower") >= pc.min(top["ROR_CI_lower"])
         order = [("ROR_CI_lower", "descending"), ("drug_1", "ascending"), ("drug_2", "ascending"), ("reaction_term", "ascending")]
-        return [{**r, "treated_illness": any(self.treated_illness(r[d], r["reaction_term"], r["observed_cases"]) for d in ("drug_1", "drug_2"))}
+        return [{**r, "treated_illness": any(self.treated_illness(r[d], r["reaction_term"], r["observed_cases"]) for d in ("drug_1", "drug_2")),
+                 "reporting_pattern": next((p for p in (self.reporting_pattern(r[d], r["reaction_term"]) for d in ("drug_1", "drug_2")) if p), None)}
                 for r in _records(dataset.to_table(filter=expr).sort_by(order).slice(0, limit))]
 
     def top_combinations(self, limit: int = 50) -> List[Dict[str, Any]]:
